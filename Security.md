@@ -26,4 +26,4 @@ Security is not optional. Every decision is evaluated through the security lens:
 
 ---
 
-> **Sources:** [SECURITY.md](../SECURITY.md) · [docs/SECURITY.md](../docs/SECURITY.md)
+> **Source:** [docs/security/](../docs/security/)

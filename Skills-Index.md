@@ -51,8 +51,8 @@ All skills understand the core protocol stack: Monad wire format (20-byte regist
 
 ## Skill Bundles
 
-Packaged `.skill` bundles for all 16 skills are available in `skills/` for import into new agent sessions.
+Packaged `.skill` bundles for all 16 skills were previously available in the `skills/` directory. Skill definitions are now embedded in session handoff documents under `docs/sessions/`.
 
 ---
 
-> **Source:** [skills/](../skills/)
+> **Source:** [docs/sessions/](../docs/sessions/)
