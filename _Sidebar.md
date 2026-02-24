@@ -46,7 +46,15 @@
 - [[Observability|Observability-Backends]]
 - [[eBPF Programs|eBPF-Programs]]
 - [[Service Breakout|Service-Breakout-Strategy]]
+- [[Port Registry|Port-Registry]]
+- [[Service Discovery|Service-Discovery]]
+- [[Transport Cascade|Transport-Cascade]]
+- [[Log Aggregation|Log-Aggregation]]
 
+- [[Port Registry|Port-Registry]]
+- [[Service Discovery|Service-Discovery]]
+- [[Transport Cascade|Transport-Cascade]]
+- [[Log Aggregation|Log-Aggregation]]
 **Lore & Naming**
 - [[Lore Index|Lore-Index]]
 - [[Naming Map|Naming-Map]]
