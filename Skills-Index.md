@@ -1,6 +1,6 @@
 # Skills — AI Agent Specializations
 
-Unheaded uses 16 specialized AI agent skills for development, operations, and documentation. Each skill is a focused persona with domain expertise and protocol awareness.
+Unheaded uses 20 specialized AI agent skills for development, operations, and documentation. Each skill is a focused persona with domain expertise and protocol awareness.
 
 ## Skill Catalog
 
@@ -51,7 +51,7 @@ All skills understand the core protocol stack: Monad wire format (20-byte regist
 
 ## Skill Bundles
 
-Packaged `.skill` bundles for all 16 skills were previously available in the `skills/` directory. Skill definitions are now embedded in session handoff documents under `docs/sessions/`.
+Packaged `.skill` bundles for all 20 skills were previously available in the `skills/` directory. Skill definitions are now embedded in session handoff documents under `docs/sessions/`.
 
 ---
 

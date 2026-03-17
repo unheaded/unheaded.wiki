@@ -6,9 +6,10 @@ IETF Experimental track specifications for the Unheaded Protocol.
 
 | Draft | Version | Subject |
 |-------|---------|---------|
-| draft-bellis-unheaded-protocol-foundation | -04 | Monad wire format (20-byte register file) |
-| draft-bellis-unheaded-sophia-dictionary | -01 | Sophia BPF dictionaries (exponent encoding) |
-| draft-bellis-unheaded-wotan-memory | -01 | Wotan memory model (ring buffer + protocol RAM) |
+| draft-bellis-unheaded-protocol-foundation | -06 | Monad wire format (20-byte register file) |
+| draft-bellis-unheaded-sophia-dictionary | -03 | Sophia BPF dictionaries (exponent encoding) |
+| draft-bellis-unheaded-wotan-memory | -03 | Wotan memory model (ring buffer + protocol RAM) |
+| draft-bellis-unheaded-pqc-authentication | -00 | Post-quantum cryptography authentication |
 
 ## Review & Analysis
 

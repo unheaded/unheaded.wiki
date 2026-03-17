@@ -23,7 +23,7 @@ eBPF-based packet-level observability from L2 to L7. XDP ingress, TC egress, kpr
 | yaldabaoth-ebpf | XDP | Monad CPU — computational execution engine |
 | monad-cpu-ebpf | XDP | Doom-over-IPv6 substrate (Section 12 proof) |
 
-23,991 LOC Rust across 8 eBPF programs.
+53K LOC Rust (30K in eBPF) across 23 eBPF programs.
 
 ## Licensing
 

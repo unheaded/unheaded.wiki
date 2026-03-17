@@ -7,7 +7,7 @@ The Timeguru's roadmap — the mutable persistent record of the Unheaded journey
 | Age | Name | Status |
 |-----|------|--------|
 | 0 | The Silence | Complete — lore, naming, first commits |
-| 1 | Alpha | ~99% — ~260K production LOC (~464K w/ tests), 25 services, all tests passing |
+| 1 | Alpha | ~99% — ~415K production LOC (~1,137K total), 34 services, all tests passing |
 | 2 | Beta | Planned — production hardening, public deployment |
 | 3 | Release | Planned — first external users |
 | 0.1 | The Four Pillars (S34) | 2026-02-24 | Port Registry (Doom Range 16666-26666), Service Discovery (3-layer), Transport Cascade (gRPC-first), Log Aggregation (Wotan ring buffer) forged at Round Table |

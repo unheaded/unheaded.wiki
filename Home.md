@@ -2,7 +2,7 @@
 
 **Unheaded** is a configuration management automation platform built around the Unheaded Protocol, a mapped data bus over IPv6 Hop-by-Hop Options with eBPF-powered observability from packet zero. You bring the application. Unheaded provides the control plane, service mesh, observability, and security baseline.
 
-**Status:** Alpha (~99%) · ~260K production LOC (~464K w/ tests) · 25 services · 8 eBPF programs · 3 Internet-Drafts (IETF Experimental)
+**Status:** Alpha (~99%) · ~415K production LOC (~1,137K total) · 34 services · 23 eBPF programs · 4 Internet-Drafts (IETF Experimental)
 
 ---
 
@@ -32,9 +32,10 @@
 
 ### Internet-Drafts
 
-- [[draft-bellis-unheaded-protocol-foundation-04|Draft-Protocol-Foundation-04]]
-- [[draft-bellis-unheaded-sophia-dictionary-01|Draft-Sophia-Dictionary-01]]
-- [[draft-bellis-unheaded-wotan-memory-01|Draft-Wotan-Memory-01]]
+- [[draft-bellis-unheaded-protocol-foundation-06|Draft-Protocol-Foundation-06]]
+- [[draft-bellis-unheaded-sophia-dictionary-03|Draft-Sophia-Dictionary-03]]
+- [[draft-bellis-unheaded-wotan-memory-03|Draft-Wotan-Memory-03]]
+- [[draft-bellis-unheaded-pqc-authentication-00|Draft-PQC-Authentication-00]]
 
 ### RFC References
 
@@ -100,9 +101,29 @@
 - [[Kingdom Mode Math|Kingdom-Mode-Math]] — Extended register space verification
 - [[Doom over IPv6|Doom-over-IPv6]] — Computational completeness proof
 
+## Zhen AI
+
+- [[Zhen AI|Zhen-AI]] — RAG pipeline, 1.67M FAISS vectors, Mistral-7B, RAFT training
+
+## UPC Dream Ladder
+
+- [[UPC Dream Ladder|UPC-Dream-Ladder]] — Virtual CPU, MBC ISA, Doom proof, Linux port
+
+## The Well
+
+- [[The Well|The-Well]] — PostgreSQL multi-DB architecture, health aggregation
+
+## PQC Authentication
+
+- [[PQC Authentication|PQC-Authentication]] — Post-quantum cryptography: ML-DSA, ML-KEM, SLH-DSA
+
+## SBOM
+
+- [[SBOM|SBOM]] — 553 dependencies audited, GPL boundary enforcement, SPDX checks
+
 ## Skills
 
-- [[Skills Index|Skills-Index]] — 16 AI agent specializations for development, ops, and docs
+- [[Skills Index|Skills-Index]] — 20 AI agent specializations for development, ops, and docs
 
 ## Development
 
@@ -123,4 +144,4 @@ See [[Session Index|Session-Index]] for the complete session handoff archive.
 
 ---
 
-*Last updated: February 22, 2026*
+*Last updated: March 17, 2026*

@@ -27,4 +27,4 @@ Combined with the Monad, a /16 Kingdom carries **48 bytes** of computational reg
 ---
 
 > **Source:** [docs/protocol/PROTOCOL_FOUNDATION.md](../docs/protocol/PROTOCOL_FOUNDATION.md)
-> **Spec:** [draft-bellis-unheaded-protocol-foundation-04](../docs/protocol/draft-bellis-unheaded-protocol-foundation-04.md)
+> **Spec:** [draft-bellis-unheaded-protocol-foundation-06](../docs/protocol/draft-bellis-unheaded-protocol-foundation-06.md)

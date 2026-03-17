@@ -30,6 +30,7 @@
 - [[Overview|Security]]
 - [[Audit|Security-Audit]]
 - [[LICH Campaigns|LICH-Campaigns]]
+- [[PQC Authentication|PQC-Authentication]]
 
 **Services**
 - [[Wotan|Service-Wotan]]
@@ -50,11 +51,17 @@
 - [[Service Discovery|Service-Discovery]]
 - [[Transport Cascade|Transport-Cascade]]
 - [[Log Aggregation|Log-Aggregation]]
+- [[The Well|The-Well]]
 
-- [[Port Registry|Port-Registry]]
-- [[Service Discovery|Service-Discovery]]
-- [[Transport Cascade|Transport-Cascade]]
-- [[Log Aggregation|Log-Aggregation]]
+**UPC Dream Ladder**
+- [[UPC Dream Ladder|UPC-Dream-Ladder]]
+
+**Zhen AI**
+- [[Zhen AI|Zhen-AI]]
+
+**SBOM**
+- [[SBOM|SBOM]]
+
 **Lore & Naming**
 - [[Lore Index|Lore-Index]]
 - [[Naming Map|Naming-Map]]
