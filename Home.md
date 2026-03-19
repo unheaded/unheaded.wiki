@@ -2,7 +2,7 @@
 
 **Unheaded** is a configuration management automation platform built around the Unheaded Protocol, a mapped data bus over IPv6 Hop-by-Hop Options with eBPF-powered observability from packet zero. You bring the application. Unheaded provides the control plane, service mesh, observability, and security baseline.
 
-**Status:** Alpha (~99%) · ~415K production LOC (~1,137K total) · 34 services · 23 eBPF programs · 4 Internet-Drafts (IETF Experimental)
+**Status:** Alpha Complete · Age 3 In Progress · ~415K production LOC (~1,137K total) · 34 services · 23 eBPF programs · 6 Internet-Drafts (IETF Experimental)
 
 ---
 
@@ -32,10 +32,12 @@
 
 ### Internet-Drafts
 
-- [[draft-bellis-unheaded-protocol-foundation-06|Draft-Protocol-Foundation-06]]
-- [[draft-bellis-unheaded-sophia-dictionary-03|Draft-Sophia-Dictionary-03]]
-- [[draft-bellis-unheaded-wotan-memory-03|Draft-Wotan-Memory-03]]
-- [[draft-bellis-unheaded-pqc-authentication-00|Draft-PQC-Authentication-00]]
+- [[draft-bellis-unheaded-protocol-foundation-06|Draft-Protocol-Foundation-06]] — Monad wire format
+- [[draft-bellis-unheaded-sophia-dictionary-03|Draft-Sophia-Dictionary-03]] — Sophia BPF dictionaries
+- [[draft-bellis-unheaded-wotan-memory-03|Draft-Wotan-Memory-03]] — Wotan memory model
+- [[draft-bellis-unheaded-mbc-isa-00|Draft-MBC-ISA-00]] — MBC instruction set architecture
+- [[draft-bellis-unheaded-shim-00|Draft-Shim-00]] — Shim execution pipeline
+- [[draft-bellis-unheaded-pqc-authentication-00|Draft-PQC-Authentication-00]] — Post-quantum authentication
 
 ### RFC References
 
@@ -60,6 +62,10 @@
 - [[ADR-013|ADR-013-Routing-Header-Support]] — Routing header support
 - [[ADR-014|ADR-014-IPv6-Fragmentation-Support]] — IPv6 fragmentation support
 - [[ADR-015|ADR-015-Go-Fiber-HTTP-Layer]] — Go Fiber HTTP layer
+- [[ADR-016|ADR-016-Postgres-The-Well]] — PostgreSQL multi-DB architecture
+- [[ADR-017|ADR-017-Zhen-Hybrid-Inference]] — Zhen hybrid inference strategy
+- [[ADR-018|ADR-018-Zhen-RAFT-Training]] — Zhen RAFT training battle plan
+- [[ADR-019|ADR-019-Zhen-Champion-Agent]] — Zhen champion agent design
 
 ## Security
 
@@ -144,4 +150,4 @@ See [[Session Index|Session-Index]] for the complete session handoff archive.
 
 ---
 
-*Last updated: March 17, 2026*
+*Last updated: March 19, 2026*

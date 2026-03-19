@@ -21,7 +21,9 @@
 - [[Wotan Memory|Wotan-Memory-Model]]
 - [[The First Packet|The-First-Packet]]
 - [[MBC ISA|MBC-ISA-Reference]]
-- [[Internet-Drafts|Drafts-Index]]
+- [[Shim Pipeline|Draft-Shim-00]]
+- [[Error Registry|Error-Registry]]
+- [[Internet-Drafts|Drafts-Index]] (6)
 
 **ADRs**
 - [[ADR Index|ADR-Index]]

@@ -17,6 +17,10 @@
 | [013](../docs/adr/ADR-013-routing-header-support.md) | Routing Header Support | Accepted |
 | [014](../docs/adr/ADR-014-ipv6-fragmentation-support.md) | IPv6 Fragmentation Support | Accepted |
 | [015](../docs/adr/ADR-015-go-fiber-http-layer.md) | Go Fiber HTTP Layer | Accepted |
+| [016](../docs/adr/ADR-016-postgres-the-well.md) | PostgreSQL Multi-DB (The Well) | Accepted |
+| [017](../docs/adr/ADR-017-zhen-hybrid-inference.md) | Zhen Hybrid Inference Strategy | Accepted |
+| [018](../docs/adr/ADR-018-zhen-raft-training-battle-plan.md) | Zhen RAFT Training Battle Plan | Accepted |
+| [019](../docs/adr/ADR-019-zhen-champion-agent.md) | Zhen Champion Agent Design | Accepted |
 
 ---
 
