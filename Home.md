@@ -2,7 +2,7 @@
 
 **Unheaded** is a configuration management automation platform built around the Unheaded Protocol, a mapped data bus over IPv6 Hop-by-Hop Options with eBPF-powered observability from packet zero. You bring the application. Unheaded provides the control plane, service mesh, observability, and security baseline.
 
-**Status:** Alpha (Age 1, ~98% S36 complete) · ~260K production LOC (~464K w/ tests) · 25 services · 8 eBPF programs · 3 Internet-Drafts (IETF Experimental)
+**Status:** Alpha Complete · Age 3 In Progress · ~415K production LOC (~1,137K total) · 34 services · 23 eBPF programs · 6 Internet-Drafts (IETF Experimental) · [[Mímir's Law|Mimirs-Law]] PoC complete (2026-04-11)
 
 ---
 
@@ -35,9 +35,12 @@
 
 ### Internet-Drafts
 
-- [[draft-bellis-unheaded-protocol-foundation-04|Draft-Protocol-Foundation-04]]
-- [[draft-bellis-unheaded-sophia-dictionary-01|Draft-Sophia-Dictionary-01]]
-- [[draft-bellis-unheaded-wotan-memory-01|Draft-Wotan-Memory-01]]
+- [[draft-bellis-unheaded-protocol-foundation-06|Draft-Protocol-Foundation-06]] — Monad wire format
+- [[draft-bellis-unheaded-sophia-dictionary-03|Draft-Sophia-Dictionary-03]] — Sophia BPF dictionaries
+- [[draft-bellis-unheaded-wotan-memory-03|Draft-Wotan-Memory-03]] — Wotan memory model
+- [[draft-bellis-unheaded-mbc-isa-00|Draft-MBC-ISA-00]] — MBC instruction set architecture
+- [[draft-bellis-unheaded-shim-00|Draft-Shim-00]] — Shim execution pipeline
+- [[draft-bellis-unheaded-pqc-authentication-00|Draft-PQC-Authentication-00]] — Post-quantum authentication
 
 ### RFC References
 
@@ -62,6 +65,10 @@
 - [[ADR-013|ADR-013-Routing-Header-Support]] — Routing header support
 - [[ADR-014|ADR-014-IPv6-Fragmentation-Support]] — IPv6 fragmentation support
 - [[ADR-015|ADR-015-Go-Fiber-HTTP-Layer]] — Go Fiber HTTP layer
+- [[ADR-016|ADR-016-Postgres-The-Well]] — PostgreSQL multi-DB architecture
+- [[ADR-017|ADR-017-Zhen-Hybrid-Inference]] — Zhen hybrid inference strategy
+- [[ADR-018|ADR-018-Zhen-RAFT-Training]] — Zhen RAFT training battle plan
+- [[ADR-019|ADR-019-Zhen-Champion-Agent]] — Zhen champion agent design
 
 ## Security & Legal
 
@@ -98,7 +105,7 @@ UPC-controlled OS baseline delivery, drift detection, alerts-only self-healing.
 Two-plane architecture: Wotan steady-state + Gjallarhorn discrete UPC triggers.
 Real-metal validation on EAST 2026-04-11.
 
-- [[Mímir's Law Overview|Mimirs-Law]] — Phases 1-12 of 13, naming, hard conditions, validation
+- [[Mímir's Law Overview|Mimirs-Law]] — All 13 phases COMPLETE, naming, hard conditions, real-metal validation
 - [[Wotan Topic Signing|Wotan-Topic-Signing]] — ML-DSA-65 enforcement on `config.*` (prerequisite)
 - [[Wave 10C Backprop|Wave-10C-Backprop]] — 3 backprop bugs fixed, 32-layer descent proof
 - [[So The Game Goes On|So-The-Game-Goes-On]] — The chapter that named the rhythm section
@@ -186,4 +193,4 @@ See [[Session Index|Session-Index]] for the complete session handoff archive.
 
 ---
 
-*Last updated: February 25, 2026*
+*Last updated: April 11, 2026*

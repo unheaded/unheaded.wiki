@@ -21,10 +21,11 @@
 - [[Sophia Dictionaries|Sophia-Dictionaries]]
 - [[Wotan Memory|Wotan-Memory-Model]]
 - [[MBC ISA|MBC-ISA-Reference]]
-- [[Shim Pipeline|Shim-Pipeline]]
+- [[Shim Pipeline|Draft-Shim-00]]
 - [[PQC Authentication|PQC-Authentication]]
 - [[The First Packet|The-First-Packet]]
-- [[Internet-Drafts|Drafts-Index]]
+- [[Error Registry|Error-Registry]]
+- [[Internet-Drafts|Drafts-Index]] (6)
 
 **ADRs**
 - [[ADR Index|ADR-Index]]

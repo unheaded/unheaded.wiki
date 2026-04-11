@@ -17,13 +17,17 @@
 | [013](../docs/adr/ADR-013-routing-header-support.md) | Routing Header Support | Accepted |
 | [014](../docs/adr/ADR-014-ipv6-fragmentation-support.md) | IPv6 Fragmentation Support | Accepted |
 | [015](../docs/adr/ADR-015-go-fiber-http-layer.md) | Go Fiber HTTP Layer | Accepted |
-| [043](../docs/adr/ADR-043-mimirs-law-upc-baseline-gleipnir-phase-0.md) | Mímir's Law — UPC-Controlled Baseline (Gleipnir Phase 0 PoC) | PoC / Research |
+| [016](../docs/adr/ADR-016-postgres-the-well.md) | PostgreSQL Multi-DB (The Well) | Accepted |
+| [017](../docs/adr/ADR-017-zhen-hybrid-inference.md) | Zhen Hybrid Inference Strategy | Accepted |
+| [018](../docs/adr/ADR-018-zhen-raft-training-battle-plan.md) | Zhen RAFT Training Battle Plan | Accepted |
+| [019](../docs/adr/ADR-019-zhen-champion-agent.md) | Zhen Champion Agent Design | Accepted |
+| [043](../docs/adr/ADR-043-mimirs-law-upc-baseline-gleipnir-phase-0.md) | Mímir's Law — UPC-Controlled Baseline (Gleipnir Phase 0 PoC) | PoC Complete |
 | [044](../docs/adr/ADR-044-kanban-task-detail-status-query.md) | Kanban Task Detail Status Query (git log + docs + checklist exposure) | PIPE DREAM |
 | [045](../docs/adr/ADR-045-wave-10d-gpu-backward-first-real-training.md) | Wave 10D — GPU Backward + First Real Training Run | PLANNED |
 | [046](../docs/adr/ADR-046-upc-perservice-ingress-egress-inspection.md) | UPC Per-Service Ingress/Egress Inspection (Anti-Fake-Horn) | PIPE DREAM |
 | [047](../docs/adr/ADR-047-k8s-honest-assessment-and-extractable-tools.md) | K8s Honest Assessment + Extractable Tools + East/West K8s Lab | ACKNOWLEDGED |
 
-> **Note:** This wiki mirror is incomplete (ADRs 016-042 not yet rippled here — separate Librarian sweep needed). The canonical source is [docs/adr/ADR-INDEX.md](../docs/adr/ADR-INDEX.md), which has all 45 ADRs.
+> **Note:** This wiki mirror is incomplete (ADRs 020-042 not yet rippled here — separate Librarian sweep needed). The canonical source is [docs/adr/ADR-INDEX.md](../docs/adr/ADR-INDEX.md), which has all 48 ADRs.
 
 ---
 
