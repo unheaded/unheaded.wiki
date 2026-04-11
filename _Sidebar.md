@@ -13,7 +13,7 @@
 - [[Kingdom Architecture|Kingdom-Architecture]]
 - [[Project Structure|Project-Structure]]
 - [[Microservices]]
-- [[Auth Framework|Auth-Framework]]
+- [Auth Framework](../pkg/auth/README.md)
 
 **Protocol**
 - [[Foundation|Protocol-Foundation]]
@@ -29,7 +29,7 @@
 
 **ADRs**
 - [[ADR Index|ADR-Index]]
-- [[ADR-69420 (Sleipnir + Yggdrasil)|ADR-69420]]
+- [ADR-69420 (Sleipnir + Yggdrasil)](../docs/adr/ADR-69420-kingdom-bgp-and-unheaded-os.md)
 - [[ADR-043 Mímir's Law|Mimirs-Law]]
 
 **Mímir's Law Spike**
@@ -44,10 +44,10 @@
 - [[LICH Campaigns|LICH-Campaigns]]
 
 **Legal & Compliance**
-- [[License|LICENSE]]
-- [[IP Inventory|IP-INVENTORY]]
-- [[IANA Registration|IANA-REGISTRATION]]
-- [[Contributor Guide|CONTRIBUTOR-GUIDE]]
+- [License](../docs/legal/LICENSE-MIT.md)
+- [IP Inventory](../docs/legal/IP-INVENTORY.md)
+- [IANA Registration](../docs/legal/IANA-REGISTRATION.md)
+- [Contributor Guide](../CONTRIBUTOR-GUIDE.md)
 
 **Services**
 - [[Wotan|Service-Wotan]]
@@ -73,7 +73,7 @@
 - [[Service Breakout|Service-Breakout-Strategy]]
 
 **Research**
-- [[IPv6 Metric Capacity|IPV6_METRIC_CAPACITY]]
+- [IPv6 Metric Capacity](../docs/research/IPV6_METRIC_CAPACITY.md)
 
 **Lore & Naming**
 - [[Lore Index|Lore-Index]]
@@ -92,11 +92,8 @@
 
 **Development**
 - [[Developer Guide|Developer-Guide]]
-- [[Alpha Demo Script|ALPHA_DEMO_SCRIPT]]
+- [Alpha Demo Script](../docs/demo/ALPHA_DEMO_SCRIPT.md)
 - [[Agent Procedure|Agent-Operating-Procedure]]
-
-**Conference & Talks**
-- [[eBPF Summit 2026|EBPF_SUMMIT_2026]]
 
 **Planning**
 - [[Timeline]]

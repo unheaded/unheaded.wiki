@@ -19,7 +19,7 @@
 - [[Kingdom Architecture|Kingdom-Architecture]] — Component hierarchy and naming conventions
 - [[Project Structure|Project-Structure]] — Repository layout and conventions
 - [[Microservices|Microservices]] — Service catalog and responsibilities
-- [[Auth Framework|Auth-Framework]] — Security hardening, token management, rate limiting
+- [Auth Framework](../pkg/auth/README.md) — Security hardening, token management, rate limiting
 
 ## The Protocol
 
@@ -77,10 +77,11 @@
 - [[Security TODOs|Security-TODOs]] — Current security work items
 - [[LICH Fuzzing Campaigns|LICH-Campaigns]] — Automated adversary testing
 - [[Dark Grimoire|Dark-Grimoire]] — Attack surface taxonomy and offensive security notes
-- [[License|LICENSE]] — MIT License
-- [[IP Inventory|IP-INVENTORY]] — Intellectual property and legal components
-- [[IANA Registration|IANA-REGISTRATION]] — IANA type allocation strategy
-- [[Contributor Guide|CONTRIBUTOR-GUIDE]] — Contributing to Unheaded
+- [License](../docs/legal/LICENSE-MIT.md) — Project license
+- [IP Inventory](../docs/legal/IP-INVENTORY.md) — Intellectual property and legal components
+- [IANA Registration](../docs/legal/IANA-REGISTRATION.md) — IANA type allocation strategy
+- [Contributor Guide](../CONTRIBUTOR-GUIDE.md) — Contributing to Unheaded
+- [ADR-69420 (Sleipnir + Yggdrasil)](../docs/adr/ADR-69420-kingdom-bgp-and-unheaded-os.md) — Pipe-dream OS + BGP vision
 
 ## Services
 
@@ -115,14 +116,14 @@ Real-metal validation on EAST 2026-04-11.
 ### Wave 1 (S51): Security Hardening
 - **pkg/auth/** — 3,093 LOC, 64 tests
 - **Security baseline** — MaxHeaderBytes, rate limiter hardening, token management
-- See: [[Security-Hardening-Baseline]]
+- See: [ADR-008 Security Hardening Baseline](../docs/adr/ADR-008-security-hardening-baseline.md)
 
 ### Wave 2 (S52): Legal & Compliance
 - **SPDX headers** — 838 .go files with proper license attribution
 - **THIRD_PARTY.md** — Dependency and attribution tracking
 - **IANA-REGISTRATION.md** — Type allocation and RFC strategy
 - **CONTRIBUTOR-GUIDE.md** — Community contribution guidelines
-- See: [[Compliance]] and [[Legal]] documentation
+- See: [docs/legal/](../docs/legal/)
 
 ### Wave 3 (S59): Dashboard Polish
 - **design-system.css** — 76 design tokens
@@ -130,12 +131,11 @@ Real-metal validation on EAST 2026-04-11.
 - **Kanban review actions** — Interactive UI improvements
 - See: [[Service-Dashboard-Backend]]
 
-### Wave 4-B (S60): IPv6 Metrics & Conference Preparation
+### Wave 4-B (S60): IPv6 Metrics
 - **UNHEADED_METRIC_V1** — Type 0x2A protocol definition
 - **IPv6 HbH extension** — 52-byte metric header, 103-byte practical limit
-- **eBPF Summit 2026 talk** — "The Packet IS the Telemetry"
 - **Alpha demo script** — 5-minute technical walkthrough
-- See: [[EBPF_SUMMIT_2026|Talks]], [[ALPHA_DEMO_SCRIPT|Demo]]
+- See: [Alpha Demo Script](../docs/demo/ALPHA_DEMO_SCRIPT.md)
 
 ## Infrastructure
 
@@ -162,8 +162,8 @@ Real-metal validation on EAST 2026-04-11.
 
 ## Research & Innovation
 
-- [[IPv6 Metric Capacity|IPV6_METRIC_CAPACITY]] — Header space analysis, 52–6,124 byte ranges
-- See: [[Research]] documentation
+- [IPv6 Metric Capacity](../docs/research/IPV6_METRIC_CAPACITY.md) — Header space analysis, 52–6,124 byte ranges
+- See: [docs/research/](../docs/research/)
 
 ## Skills
 
@@ -172,14 +172,9 @@ Real-metal validation on EAST 2026-04-11.
 ## Development
 
 - [[Developer Guide|Developer-Guide]] — CLAUDE.md — standards, patterns, guidelines
-- [[Alpha Demo Script|ALPHA_DEMO_SCRIPT]] — 5-minute technical demonstration walkthrough
+- [Alpha Demo Script](../docs/demo/ALPHA_DEMO_SCRIPT.md) — 5-minute technical demonstration walkthrough
 - [[Agent Operating Procedure|Agent-Operating-Procedure]] — AI agent workflow
 - [[Rust Components|Rust-Components]] — Rust crate inventory
-
-## Conference & Community
-
-- [[eBPF Summit 2026|EBPF_SUMMIT_2026]] — "The Packet IS the Telemetry" talk outline
-- See: [[Talks]] documentation
 
 ## Battle Plans & Timeline
 
