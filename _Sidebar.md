@@ -13,24 +13,40 @@
 - [[Kingdom Architecture|Kingdom-Architecture]]
 - [[Project Structure|Project-Structure]]
 - [[Microservices]]
+- [[Auth Framework|Auth-Framework]]
 
 **Protocol**
 - [[Foundation|Protocol-Foundation]]
 - [[Technical Summary|Protocol-Technical-Summary]]
 - [[Sophia Dictionaries|Sophia-Dictionaries]]
 - [[Wotan Memory|Wotan-Memory-Model]]
-- [[The First Packet|The-First-Packet]]
 - [[MBC ISA|MBC-ISA-Reference]]
+- [[Shim Pipeline|Shim-Pipeline]]
+- [[PQC Authentication|PQC-Authentication]]
+- [[The First Packet|The-First-Packet]]
 - [[Internet-Drafts|Drafts-Index]]
 
 **ADRs**
 - [[ADR Index|ADR-Index]]
+- [[ADR-69420 (Sleipnir + Yggdrasil)|ADR-69420]]
+- [[ADR-043 Mímir's Law|Mimirs-Law]]
+
+**Mímir's Law Spike**
+- [[Overview|Mimirs-Law]]
+- [[Wotan Topic Signing|Wotan-Topic-Signing]]
+- [[Wave 10C Backprop|Wave-10C-Backprop]]
+- [[So The Game Goes On|So-The-Game-Goes-On]]
 
 **Security**
 - [[Overview|Security]]
 - [[Audit|Security-Audit]]
 - [[LICH Campaigns|LICH-Campaigns]]
-- [[PQC Authentication|PQC-Authentication]]
+
+**Legal & Compliance**
+- [[License|LICENSE]]
+- [[IP Inventory|IP-INVENTORY]]
+- [[IANA Registration|IANA-REGISTRATION]]
+- [[Contributor Guide|CONTRIBUTOR-GUIDE]]
 
 **Services**
 - [[Wotan|Service-Wotan]]
@@ -41,26 +57,22 @@
 - [[Dashboard|Service-Dashboard-Backend]]
 - [[Kanban|Service-Kanban-App]]
 
+**S36 Four Pillars**
+- [[Port Registry|Port-Registry]]
+- [[Transport Cascade|Transport-Cascade]]
+- [[Log Aggregation|Log-Aggregation]]
+- [[Service Discovery|Service-Discovery]]
+
 **Infrastructure**
+- [[Load Balancers|Load-Balancers]]
 - [[Containers]]
 - [[IaC Backends|IaC-Backends]]
 - [[Observability|Observability-Backends]]
 - [[eBPF Programs|eBPF-Programs]]
 - [[Service Breakout|Service-Breakout-Strategy]]
-- [[Port Registry|Port-Registry]]
-- [[Service Discovery|Service-Discovery]]
-- [[Transport Cascade|Transport-Cascade]]
-- [[Log Aggregation|Log-Aggregation]]
-- [[The Well|The-Well]]
 
-**UPC Dream Ladder**
-- [[UPC Dream Ladder|UPC-Dream-Ladder]]
-
-**Zhen AI**
-- [[Zhen AI|Zhen-AI]]
-
-**SBOM**
-- [[SBOM|SBOM]]
+**Research**
+- [[IPv6 Metric Capacity|IPV6_METRIC_CAPACITY]]
 
 **Lore & Naming**
 - [[Lore Index|Lore-Index]]
@@ -79,8 +91,11 @@
 
 **Development**
 - [[Developer Guide|Developer-Guide]]
-- [[Demo Script|Demo-Script]]
+- [[Alpha Demo Script|ALPHA_DEMO_SCRIPT]]
 - [[Agent Procedure|Agent-Operating-Procedure]]
+
+**Conference & Talks**
+- [[eBPF Summit 2026|EBPF_SUMMIT_2026]]
 
 **Planning**
 - [[Timeline]]
