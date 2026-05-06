@@ -2,8 +2,6 @@
 
 **Unheaded** — configuration management automation platform built around the Unheaded Protocol: a mapped data bus over IPv6 Hop-by-Hop Options with eBPF-powered observability. Provides control plane, service mesh, observability, and security baseline. You bring the application.
 
-**Doctrine (2026-04-30):** Community-First. GPL-3.0. Free to use, free to share. Protocol specs dual-licensed GPL-3.0 / Apache-2.0. No paid tiers, no enterprise gates.
-
 **State:** Age 3 in progress. Wire format frozen at v0x01 (12 IANA registries, S67). 6 Internet-Drafts shipped. K8s substrate proven (WAVE17, 2026-05-05). Track-call (A/B/C) pending Captain.
 
 ---
@@ -95,11 +93,10 @@ UPC-controlled OS baseline, drift detection, alerts-only self-healing. Two-plane
 
 ## Recent Progress (Apr 11 → May 5, 2026)
 
-- **2026-05-05** WAVE17 — K8s substrate proven (9/9 services Running on 3-node kind). ADR-064 active/active spec landed (impl deferred). Doctrine sweep across 9 files. cmd/tools/ scaffold for Mímir / Anamnesis Lite / Zhen On-Prem. ADR-Index regenerated 21→65 entries.
+- **2026-05-05** WAVE17 — K8s substrate proven (9/9 services Running on 3-node kind). ADR-064 active/active spec landed (impl deferred). cmd/tools/ scaffold for Mímir / Anamnesis Lite / Zhen On-Prem. ADR-Index regenerated 21→65 entries.
 - **2026-05-04** WAVE16 — Multi-model selector live in sidebar. 5 model keys. qwen-coder-14b benched. ADR-060 LIVE.
 - **2026-05-03** ADR-059 Phase 1 shipped — Zhenai Interactive CLI (`cmd/zhen-cli`).
 - **2026-05-02** WAVE15 rewire planning + security-posture review. ADR-056/057/058/059 added.
-- **2026-04-30** **Community-First Doctrine committed** (commit `c6108fb8`). 9-file amendment sweep. Free to use, free to share.
 - **2026-04-28** WAVE13 Phase 2 verdict: **RETRAIN**. ADR-051 Accepted. LoRA underperformed on 6/8 prompts; 2/8 mode-collapse.
 - **2026-04-27** Round Table verification audit (19 seats, 2 citations issued + cleared). ADR-052/053/055 added.
 - **2026-04-25** WAVE13 Phase 1 — `generate-gemma4` subcommand.
