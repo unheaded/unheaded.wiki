@@ -2,7 +2,7 @@
 
 **Unheaded** is a configuration management automation platform built around the Unheaded Protocol, a mapped data bus over IPv6 Hop-by-Hop Options with eBPF-powered observability providing control plane, service mesh, observability, and security baseline.
 
-**Status:** Alpha Complete · Age 3 In Progress · ~415K production LOC (~1,137K total) · 34 services · 23 eBPF programs · 6 Internet-Drafts (IETF Experimental) · [[Mímir's Law|Mimirs-Law]] PoC complete (2026-04-11)
+**Status:** Alpha Complete · Age 3 In Progress · 34 services · 23 eBPF programs · 6 Internet-Drafts (IETF Experimental) · [[Mímir's Law|Mimirs-Law]] PoC complete (2026-04-11) · **ASCEND-LINUX L5: `init: starting sh` prints from xv6 user mode on the UPC** (2026-05-14, [[Linux on UPC|Linux-on-UPC]])
 
 ---
 
@@ -158,7 +158,17 @@ Real-metal validation on EAST 2026-04-11.
 - [[Protocol Heritage|Protocol-Heritage]] — Lineage from ARINC 429 to Unheaded
 - [[The Phylactery|Phylactery]] — Encrypted storage layer and state persistence
 - [[Kingdom Mode Math|Kingdom-Mode-Math]] — Extended register space verification
-- [[Doom over IPv6|Doom-over-IPv6]] — Computational completeness proof
+- [[Doom over IPv6|Doom-over-IPv6]] — Computational completeness proof *(legacy stub — see [[Doom on UPC|Doom-on-UPC]])*
+
+## The Protocol Computer (UPC)
+
+The UPC is a virtual CPU implemented in the eBPF runtime. Monad packets are the clock; XDP is the dispatcher; BPF maps are ROM / RAM / page-tables / TTY / framebuffer.
+
+- [[UPC Overview|UPC-Overview]] — substrate, BPF maps, MBC ISA summary, Boot Protocol v2, privilege model
+- [[Unheaded Protocol|Unheaded-Protocol]] — Monad + Sophia + Wotan + MBC + Shim + PQC tied together
+- [[Dream Ladder|UPC-Dream-Ladder]] — six-level ascent (L1→L6), per-level status + gate criteria
+- [[Linux on UPC|Linux-on-UPC]] — ASCEND-LINUX, current frontier (Phase 0 → 1.6, 2026-05-14)
+- [[Doom on UPC|Doom-on-UPC]] — L3 computational-completeness proof
 
 ## Research & Innovation
 

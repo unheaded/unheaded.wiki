@@ -85,7 +85,14 @@
 - [[Protocol Heritage|Protocol-Heritage]]
 - [[Phylactery]]
 - [[Kingdom Mode Math|Kingdom-Mode-Math]]
-- [[Doom over IPv6|Doom-over-IPv6]]
+- [[Doom over IPv6|Doom-over-IPv6]] *(legacy)*
+
+**The Protocol Computer (UPC)**
+- [[UPC Overview|UPC-Overview]]
+- [[Unheaded Protocol|Unheaded-Protocol]]
+- [[Dream Ladder|UPC-Dream-Ladder]]
+- [[Linux on UPC|Linux-on-UPC]]
+- [[Doom on UPC|Doom-on-UPC]]
 
 **Skills**
 - [[Skills Index|Skills-Index]]
