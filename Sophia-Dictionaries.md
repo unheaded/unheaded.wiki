@@ -6,5 +6,5 @@ Sophia dictionaries allow the 20-byte Monad to carry rich semantic meaning in co
 
 ---
 
-> **Spec:** [draft-bellis-unheaded-sophia-dictionary-03](../docs/protocol/draft-bellis-unheaded-sophia-dictionary-03.md)
+> **Spec:** [draft-bellis-unheaded-sophia-dictionary-01](../docs/protocol/draft-bellis-unheaded-sophia-dictionary-01.md)
 > **Source:** [docs/protocol/draft-bellis-unheaded-sophia-dictionary-00.md](../docs/protocol/draft-bellis-unheaded-sophia-dictionary-00.md)

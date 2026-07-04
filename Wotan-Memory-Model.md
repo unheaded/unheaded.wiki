@@ -17,4 +17,4 @@ Wotan uses **subscription mirroring** (not Raft/Paxos consensus):
 
 ---
 
-> **Spec:** [draft-bellis-unheaded-wotan-memory-03](../docs/protocol/draft-bellis-unheaded-wotan-memory-03.md)
+> **Spec:** [draft-bellis-unheaded-wotan-memory-01](../docs/protocol/draft-bellis-unheaded-wotan-memory-01.md)

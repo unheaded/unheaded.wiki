@@ -1,50 +1,25 @@
-# Port Registry — "The Doom Range" (16666-26666)
+# Port Registry — The Doom Range
 
-All Unheaded services use high ports in the Doom Range to avoid conflicts with common development tools (8080, 3000, 9090, etc.).
+All Unheaded services use high ports (16666-26666) to avoid conflicts with common dev tools.
 
-## Allocation Table
+## Port Allocation Table
 
-| Port | Service | Protocol | Tier |
-|------|---------|----------|------|
-| 16666 | doom-bridge | WebSocket | Infrastructure |
-| 16667 | doom-go-injector | TCP | Infrastructure |
-| 16670 | trace-collector | HTTP (health) | Infrastructure |
-| 16671 | trace-collector | HTTP (metrics) | Infrastructure |
-| 17000 | unheaded-daemon | HTTP | Control Plane |
-| 17001 | unheaded-daemon | gRPC | Control Plane |
-| 17010 | unheaded-cli | HTTP (server mode) | Control Plane |
-| 18000 | wotan | HTTP (REST API) | Message Bus |
-| 18001 | wotan | gRPC (streaming) | Message Bus |
-| 19000 | timeguru | HTTP | Core Services |
-| 19001 | architect | HTTP | Core Services |
-| 19002 | captain | HTTP | Core Services |
-| 19003 | micromanager | HTTP | Core Services |
-| 19004 | monad | HTTP | Core Services |
-| 19005 | sophia | HTTP | Core Services |
-| 20000 | dashboard-backend | HTTP + WebSocket | Applications |
-| 20001 | kanban-app | HTTP | Applications |
-| 20002 | wiki-server | HTTP | Applications |
-| 21000 | gateway | HTTP | Gateway |
-| 21443 | gateway | HTTPS | Gateway |
-| 22000 | cert-gen | HTTP | Utilities |
-| 26000-26666 | customer apps | Various | Customer Tier |
+| Tier | Range | Services |
+|------|-------|----------|
+| Infrastructure | 16666-16999 | doom-bridge (16666), doom-injector (16667), trace-collector (16670/16671) |
+| Control Plane | 17000-17999 | unheaded-daemon HTTP (17000), gRPC (17001) |
+| Wotan | 18000-18099 | wotan HTTP (18000), gRPC (18001) |
+| Core Services | 19000-19999 | timeguru (19000), architect (19001), captain (19002), micromanager (19003), monad (19004), sophia (19005) |
+| Applications | 20000-20999 | dashboard (20000), kanban (20001), wiki (20002) |
+| Gateway | 21000-21443 | HTTP (21000), HTTPS (21443) |
+| User Apps | 26000-26666 | Reserved for user applications |
 
-## Why "The Doom Range"?
+## Implementation
 
-Port 16666 begins with 666 — the number that proved computational completeness when Doom ran inside eBPF over IPv6 packets. The range 16666-26666 provides 10,001 ports, enough for thousands of services. No conflicts with standard HTTP (80/443/8080), databases (3306/5432/6379), or common dev tools (3000/5000/8000).
+Port constants are defined in `pkg/ports/ports.go`. Use `ports.DefaultAddr()` for lookups.
 
-## Configuration Override
+Static fallback configuration: `configs/services.yaml`
 
-Every service supports three levels of port configuration:
+## Rationale
 
-1. **Command-line flag:** `--port=19000`
-2. **Environment variable:** `PORT=19000`
-3. **Config file:** `/opt/unheaded/<service>/config.yaml`
-
-Priority: CLI flag > env var > config file > compiled default.
-
-## Related
-
-- [[Architecture]] — System architecture overview
-- [[Service-Discovery]] — How services find each other
-- [[Transport-Cascade]] — gRPC-first communication policy
+High ports avoid conflicts with databases (5432, 3306, 6379), web servers (80, 443, 8080), and common dev tools. The "Doom Range" name comes from the project's Doom-over-eBPF demo that occupies port 16666.

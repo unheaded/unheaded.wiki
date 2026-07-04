@@ -1,48 +1,33 @@
-# Log Aggregation — "The Chronicler's Well"
+# Log Aggregation — The Chronicler's Well
 
-Centralized log collection via Wotan ring buffer with dashboard visibility.
+Centralized structured logging via Wotan message bus.
 
 ## Architecture
 
-```
-Service → zerolog (JSON) → stdout + Wotan topic logs.<service>.<level>
-                                     ↓
-                           Wotan ring buffer (10K lines/service)
-                                     ↓
-                           Dashboard /api/v1/logs
-                           WebSocket /ws/logs (live tail)
-```
+1. Services publish structured JSON logs via `zerolog.Hook`
+2. Logs flow to Wotan topic `logs.<service>.<level>`
+3. Dashboard subscriber feeds logs into a ring buffer (10K default capacity)
+4. Dashboard serves logs via REST API and SSE live tail
 
-## Test Phase Storage
+## Package: `pkg/logagg/`
 
-- In-memory ring buffer per service
-- 10,000 lines retained per service per version
-- Retained until service restart or buffer overflow
+- `ringbuffer.go` — Thread-safe circular buffer with query/filter support
+- `publisher.go` — zerolog.Hook that publishes to Wotan topics
+- `subscriber.go` — Wotan topic listener feeding into ring buffer
+- `query.go` — LogEntry, LogQuery types with filtering (service, level, time range, search)
+- `setup.go` — `SetupServiceLogger()` one-liner for services
 
-## Dashboard API
+## Dashboard Endpoints
 
-- `GET /api/v1/logs?service=timeguru&lines=100` — fetch logs
-- `GET /api/v1/logs?service=all&level=error` — filter by level
-- `ws://dashboard:20000/ws/logs` — live tail
+- `GET /api/v1/logs` — Query logs with filters (service, level, search, from, to, limit, offset)
+- `SSE /ws/logs` — Live tail via Server-Sent Events (filtered by service/level)
+- `GET /logs` — Log viewer UI
 
-## Dashboard UI Features
+## Topic Format
 
-- Service selector dropdown
-- Level filter (debug/info/warn/error/fatal)
-- Full-text search
-- Timestamp range filter
-- Auto-scroll (tail -f mode)
+`logs.<service>.<level>` — e.g., `logs.timeguru.info`, `logs.captain.error`
 
-## Future: Production Storage
+## Integration
 
-Configurable per observability backend:
-- ELK (Elasticsearch/Logstash/Kibana)
-- Loki + Grafana
-- Custom Wotan log aggregator
-- Splunk, Graylog, Fluentd
-
-## Related
-
-- [[Observability-Backends]] — Backend options
-- [[Service-Wotan]] — Wotan message bus
-- [[Architecture]] — System architecture
+Services with zerolog: full hook wiring (timeguru, architect, micromanager, trace-collector)
+Services with stdlib logger: publisher created for future upgrade

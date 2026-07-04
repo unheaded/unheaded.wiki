@@ -4,4 +4,4 @@ Service catalog and responsibilities for the Unheaded platform.
 
 ---
 
-> **Source:** [docs/architecture/MICROSERVICES.md](../docs/architecture/MICROSERVICES.md)
+> **Source:** [docs/MICROSERVICES.md](../docs/MICROSERVICES.md)

@@ -60,7 +60,6 @@
 **Infrastructure**
 - [[Load Balancers|Load-Balancers]]
 - [[Containers]]
-- [[NixOS Containers|NixOS-Containers]]
 - [[IaC Backends|IaC-Backends]]
 - [[Observability|Observability-Backends]]
 - [[eBPF Programs|eBPF-Programs]]
@@ -72,8 +71,8 @@
 - [[Dream Ladder|UPC-Dream-Ladder]]
 - [[Linux on UPC|Linux-on-UPC]]
 - [[Doom on UPC|Doom-on-UPC]]
-- [[Kingdom Mode Math|Kingdom-Mode-Math]]
 - [[Doom over IPv6|Doom-over-IPv6]] *(legacy)*
+- [[Kingdom Mode Math|Kingdom-Mode-Math]]
 
 **Storage**
 - [[The Well|The-Well]]

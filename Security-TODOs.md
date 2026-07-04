@@ -6,4 +6,4 @@ Critical open items: no auth on services, permissive CORS, no inter-service TLS,
 
 ---
 
-> **Sources:** [docs/planning/SECURITY_TODOs_2-9-26.md](../docs/planning/SECURITY_TODOs_2-9-26.md) · [docs/planning/TODO.md](../docs/planning/TODO.md)
+> **Sources:** [docs/SECURITY_TODOs_2-9-26.md](../docs/SECURITY_TODOs_2-9-26.md) · [TODO.md](../TODO.md)

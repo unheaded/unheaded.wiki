@@ -2,7 +2,7 @@
 
 **Unheaded** — configuration management automation platform built around the Unheaded Protocol: a mapped data bus over IPv6 Hop-by-Hop Options with eBPF-powered observability. Provides control plane, service mesh, observability, and security baseline. You bring the application.
 
-**State:** Age 3 in progress. Wire format frozen at v0x01 (12 IANA registries, S67). 6 Internet-Drafts shipped. K8s substrate proven (WAVE17, 2026-05-05). **ASCEND-LINUX L5: `init: starting sh` prints from xv6 user mode on the UPC** (2026-05-14, [[Linux on UPC|Linux-on-UPC]]). Track-call (A/B/C) pending Captain.
+**State:** Age 3 in progress. Wire format frozen at v0x01 (12 IANA registries, S67). 6 Internet-Drafts shipped. K8s substrate proven (WAVE17, 2026-05-05). **ASCEND-LINUX L5: xv6 enters user mode on the UPC** (2026-05-14, [Linux on UPC](Linux-on-UPC)). Track-call (A/B/C) pending Captain.
 
 ---
 
@@ -20,7 +20,17 @@
 - [[Project Structure|Project-Structure]]
 - [[Microservices]]
 
-## The Protocol
+## The Protocol Computer (UPC)
+
+The UPC is a virtual CPU implemented in the eBPF runtime. Monad packets are the clock; XDP is the dispatcher; BPF maps are ROM/RAM/page-tables.
+
+- [[UPC Overview|UPC-Overview]] — what the UPC is, BPF maps, MBC ISA summary, Boot Protocol v2
+- [[Unheaded Protocol|Unheaded-Protocol]] — Monad + Sophia + Wotan + MBC + Shim + PQC tied together
+- [[Dream Ladder|UPC-Dream-Ladder]] — six-level ascent (L1→L6), per-level status
+- [[Linux on UPC|Linux-on-UPC]] — ASCEND-LINUX, current frontier (L5 spike, 2026-05-14)
+- [[Doom on UPC|Doom-on-UPC]] — L3 computational-completeness proof
+
+## The Protocol (specifications)
 
 - [[Protocol Foundation|Protocol-Foundation]] — Monad 20-byte wire format (FROZEN v0x01)
 - [[Protocol Technical Summary|Protocol-Technical-Summary]]
@@ -93,9 +103,7 @@ UPC-controlled OS baseline, drift detection, alerts-only self-healing. Two-plane
 
 ## Recent Progress (Apr 11 → May 14, 2026)
 
-- **2026-05-14** ASCEND-LINUX Phase 1.6 — xv6 init prints `init: starting sh\n` from user mode through the BPF `SYS_write` handler. Full kernel→user pipeline live on the UPC. ([[Linux on UPC|Linux-on-UPC]])
-- **2026-05-13** ASCEND-LINUX Phase 1.2/1.3 — per-pid pgd substrate landed; MRET/SRET RV→MBC translation unblocks priv 0→1 transitions; xv6 reaches `main()` and emits boot strings.
-- **2026-05-10** ASCEND-LINUX Phase 1.1 — xv6-riscv vendored, MBC ISA v2 + UPC ABI v1 frozen, browser TTY bridge live; boot emits `xv6 booting...` over BPF maps.
+- **2026-05-14** ASCEND-LINUX **Phase 1.4 → 1.6 in one day**: kernel boots end-to-end; userland loader (`upc-bootctl --userland`); user mode reached (`priv=3`); user printf reaches TTY — **`init: starting sh\n` prints from xv6 user mode on the UPC** (commit `724d5b06`). 14 commits. Next: SYS_fork / SYS_exec / SYS_wait → shell prompt. See [Linux on UPC](Linux-on-UPC).
 - **2026-05-05** WAVE17 — K8s substrate proven (9/9 services Running on 3-node kind). ADR-064 active/active spec landed (impl deferred). cmd/tools/ scaffold for Mímir / Anamnesis Lite / Zhen On-Prem. ADR-Index regenerated 21→65 entries.
 - **2026-05-04** WAVE16 — Multi-model selector live in sidebar. 5 model keys. qwen-coder-14b benched. ADR-060 LIVE.
 - **2026-05-03** ADR-059 Phase 1 shipped — Zhenai Interactive CLI (`cmd/zhen-cli`).
@@ -130,22 +138,7 @@ UPC-controlled OS baseline, drift detection, alerts-only self-healing. Two-plane
 - [[Protocol Heritage|Protocol-Heritage]]
 - [[Phylactery]]
 - [[Kingdom Mode Math|Kingdom-Mode-Math]]
-- [[Doom over IPv6|Doom-over-IPv6]] *(legacy stub — see [[Doom on UPC|Doom-on-UPC]])*
-
-## The Protocol Computer (UPC)
-
-The UPC is a virtual CPU implemented in the eBPF runtime. Monad packets are the clock; XDP is the dispatcher; BPF maps are ROM / RAM / page-tables / TTY / framebuffer.
-
-- [[UPC Overview|UPC-Overview]] — substrate, BPF maps, MBC ISA summary, Boot Protocol v2, privilege model
-- [[Unheaded Protocol|Unheaded-Protocol]] — Monad + Sophia + Wotan + MBC + Shim + PQC tied together
-- [[Dream Ladder|UPC-Dream-Ladder]] — six-level ascent (L1→L6), per-level status + gate criteria
-- [[Linux on UPC|Linux-on-UPC]] — ASCEND-LINUX, current frontier (Phase 0 → 1.6, 2026-05-14)
-- [[Doom on UPC|Doom-on-UPC]] — L3 computational-completeness proof
-
-## Research & Innovation
-
-- [IPv6 Metric Capacity](../docs/research/IPV6_METRIC_CAPACITY.md) — Header space analysis, 52–6,124 byte ranges
-- See: [docs/research/](../docs/research/)
+- [[Doom over IPv6|Doom-over-IPv6]] *(legacy stub — see [[Doom on UPC]])*
 
 ## Skills
 

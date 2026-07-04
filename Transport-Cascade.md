@@ -1,33 +1,43 @@
-# Transport Cascade — "The King's Road"
+# Transport Cascade — gRPC-First
 
-All Unheaded services use gRPC as the primary transport, with HTTP as fallback.
+All inter-service communication uses a gRPC-first transport with automatic HTTP fallback.
 
 ## Priority Order
 
-1. **Wotan gRPC** (port 18001) — persistent bi-directional streaming
-2. **HTTP/3** (QUIC) — zero RTT, multiplexed
-3. **HTTP/2** (TLS 1.3) — multiplexed
-4. **HTTP/1.1** (TLS 1.3) — keepalive
+1. **gRPC** (primary) — Wotan gRPC streaming on port 18001
+2. **HTTP** (fallback) — Wotan HTTP API on port 18000
 
-## Health Monitoring
+## Package: `pkg/transport/`
 
-Every service exposes BOTH:
-- `GET /health` — HTTP health check (200 OK = healthy)
-- `grpc.health.v1.Health/Check` — gRPC health check (SERVING = healthy)
+- `transport.go` — Core types: `Type`, `Config`, `Connection` interface
+- `grpc.go` — gRPC connection implementation
+- `http.go` — HTTP connection implementation
+- `cascade.go` — Auto-detection: try gRPC first, fall back to HTTP
+- `health.go` — Health server with HEALTHY/DEGRADED/DOWN states, HTTP endpoints
+- `flags.go` — CLI flags and environment variable configuration
 
-If gRPC fails but HTTP works → service is DEGRADED.
-If both fail → service is DOWN.
+## Connection Interface
+
+```go
+type Connection interface {
+    Type() Type
+    Publish(ctx context.Context, topic string, data []byte) error
+    Subscribe(ctx context.Context, topic string) (<-chan []byte, error)
+    Close() error
+    Healthy() bool
+}
+```
+
+## Health States
+
+| State | HTTP Response | Meaning |
+|-------|--------------|---------|
+| HEALTHY | 200 | Service fully operational |
+| DEGRADED | 503 | Partial functionality |
+| DOWN | 503 | Service unavailable |
 
 ## Configuration
 
-```
---transport=grpc    # Default: use gRPC
---transport=http    # Force HTTP only
---transport=auto    # Try gRPC, fallback to HTTP
-```
+Environment variables: `TRANSPORT_TYPE`, `TRANSPORT_GRPC_ADDR`, `TRANSPORT_HTTP_ADDR`, `TRANSPORT_TIMEOUT`, `TRANSPORT_FALLBACK`
 
-## Related
-
-- [[Port-Registry]] — Port allocation
-- [[Service-Wotan]] — Wotan message bus
-- [[Architecture]] — System architecture
+All 10 services are wired via `transport.ConfigFromEnv()`.

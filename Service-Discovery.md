@@ -1,35 +1,35 @@
-# Service Discovery — "The Cartographer's Eye"
+# Service Discovery — The Cartographer's Eye
 
-Unheaded uses a three-layer service discovery architecture. Since we own infrastructure top-to-bottom, we leverage conventions, port scanning, and Wotan registration.
+Four-layer service name resolution, implemented in `pkg/discovery/`.
 
-## Layer 1: Convention-Based (Static)
+## Resolution Cascade
 
-Services install to `/opt/unheaded/<service-name>/` with a `config.yaml` declaring their port and capabilities.
+| Layer | Method | Mechanism |
+|-------|--------|-----------|
+| 1 | **Wotan Registry** | Live service announcements via `system.discovery` topic (TTL-based) |
+| 2 | **Port Scan** | TCP dial to verify expected ports are listening |
+| 3 | **Convention Scan** | Filesystem: `/opt/unheaded/<service>/config.yaml` |
+| 4 | **Static Fallback** | `configs/services.yaml` — known-good defaults |
 
-## Layer 2: Port-Scan (Dynamic)
+## Package Files
 
-On container boot, scan `/opt/unheaded/*/config.yaml`, read declared ports, verify they're listening via TCP connect. Report results to Wotan topic `system.discovery.report`. Re-scan on SIGHUP.
+- `discovery.go` — Registry with Wotan-based registration, TTL reaping, watch callbacks
+- `scanner.go` — Convention-based filesystem scanner
+- `registrar.go` — Transport-layer registration via Wotan topics
+- `resolver.go` — Multi-layer resolution cascade
+- `static.go` — Static YAML fallback config
+- `setup.go` — `SetupServiceDiscovery()` one-liner for services
 
-## Layer 3: Wotan Registration (Active)
+## Registration
 
-On startup, services publish to `system.discovery.register`:
-```json
-{
-  "name": "timeguru",
-  "port": 19000,
-  "proto": ["grpc", "http"],
-  "health": "/health",
-  "ready": "/ready",
-  "version": "0.1.0"
-}
+Services register on startup and deregister on shutdown:
+
+```go
+discovery.SetupServiceDiscovery(ctx, conn, "timeguru", 19000)
 ```
 
-On shutdown: publish to `system.discovery.deregister`.
+All 10 services call this on startup. Registration is best-effort — services operate normally if discovery is unavailable.
 
-Wotan maintains the authoritative service registry. Fallback: static `/opt/unheaded/services.yaml`.
+## Static Fallback
 
-## Related
-
-- [[Port-Registry]] — Port allocation table
-- [[Architecture]] — System architecture
-- [[Service-Wotan]] — Wotan message bus
+`configs/services.yaml` contains all service endpoints with Doom Range ports. Used when Wotan is unavailable.
