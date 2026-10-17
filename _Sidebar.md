@@ -25,6 +25,10 @@
 - [[The First Packet|The-First-Packet]]
 - [[Error Registry|Error-Registry]]
 - [[Internet-Drafts|Drafts-Index]]
+- [[Protocol Specs|Protocol-Specs]]
+- [[IANA Guide|IANA-Guide]]
+- [[RFC Cross-Reference|RFC-Cross-Reference]]
+- [[Wire Format Patterns|Wire-Format-Patterns]]
 
 **ADRs**
 - [[ADR Index|ADR-Index]]
@@ -39,6 +43,7 @@
 **Security**
 - [[Overview|Security]]
 - [[Audit|Security-Audit]]
+- [[Security TODOs|Security-TODOs]]
 - [[LICH Campaigns|LICH-Campaigns]]
 - [[Dark Grimoire|Dark-Grimoire]]
 
@@ -50,6 +55,8 @@
 - [[Micromanager|Service-Micromanager]]
 - [[Dashboard|Service-Dashboard-Backend]]
 - [[Kanban|Service-Kanban-App]]
+- [[Akira|Service-Akira]]
+- [[Huginn|Service-Huginn]]
 
 **S36 Four Pillars**
 - [[Port Registry|Port-Registry]]
@@ -64,6 +71,8 @@
 - [[Observability|Observability-Backends]]
 - [[eBPF Programs|eBPF-Programs]]
 - [[Service Breakout|Service-Breakout-Strategy]]
+- [[Fae Chamber Contracts|Fae-Chamber-Contracts]]
+- [[OS Fork Discipline|OS-Fork-Discipline]]
 
 **The Protocol Computer (UPC)**
 - [[UPC Overview|UPC-Overview]]
@@ -74,8 +83,13 @@
 - [[Doom over IPv6|Doom-over-IPv6]] *(legacy)*
 - [[Kingdom Mode Math|Kingdom-Mode-Math]]
 
+**Operations**
+- [[Systemd Units|Systemd-Units]]
+- [[Runbooks]]
+
 **Storage**
 - [[The Well|The-Well]]
+- [[Well Backups|Well-Backups]]
 - [[Phylactery]]
 
 **AI**
@@ -97,11 +111,16 @@
 - [[Developer Guide|Developer-Guide]]
 - [[Agent Procedure|Agent-Operating-Procedure]]
 - [[Rust Components|Rust-Components]]
+- [[Demo Script|Demo-Script]]
+- [[Bug Kill Chain|Bug-Kill-Chain]]
+- [[Performance]]
 
 **Compliance**
 - [[SBOM]]
 
 **Planning**
 - [[Timeline]]
+- [[Roadmap]]
+- [[Upcoming Tasks|Upcoming-Tasks]]
 - [[Battle Plan|Battle-Plan]]
 - [[Sessions|Session-Index]]
