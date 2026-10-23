@@ -8,6 +8,7 @@ Every binary under `cmd/`, grouped by role. Ports are in [[Port Registry|Port-Re
 |--------|--------------|------|
 | `wotan` (`services/wotan`) | Message bus, ring buffer, protocol RAM | [[Service-Wotan]] |
 | `akira` | Health daemon: ping/pong sweep, percentage consensus, reports into The Well | [[Service-Akira]] |
+| `kev-poller` | Keeps the CISA KEV catalog current (`:19120`): hourly conditional GET, validated snapshots in `/var/lib/unheaded/threat-feeds/cisa-kev`, deltas on Wotan `threats.cisa-kev.delta` | [[Service-KEV-Poller]] |
 | `dashboard-backend` | Metrics + WebSocket backend for the live dashboard (`:20000`) | [[Service-Dashboard-Backend]] |
 | `kanban-app` | Task board backed by The Well | [[Service-Kanban-App]] |
 | `monad` | HTTP API for the Monad state service | [[Protocol-Technical-Summary]] |
@@ -43,7 +44,7 @@ See [[eBPF Programs|eBPF-Programs]] and [[Observability Backends|Observability-B
 
 | Binary | What it does | ADR |
 |--------|--------------|-----|
-| `unheaded-baseline` | Host baseline agent, audit mode only (timer + path units) | 098 |
+| `unheaded-baseline` | Host baseline agent, audit mode only (timer + path units). Runs as `unheaded-baseline` with CAP_DAC_READ_SEARCH and CAP_NET_ADMIN, no mount sandbox (it must see the host), root-only facts from one `ExecStartPre=+` line | 098 |
 | `unheaded-remediate` | Applies fixes from the remediation model; backup, undo, hash-chained journal | 099 |
 | `compliance-evidence` | Collects evidence for the compliance catalog; `well sync` writes it to The Well | 097 / 098 |
 | `yggdrasil-evidence` | Validates, signs and verifies Yggdrasil evidence | — |
@@ -58,7 +59,7 @@ See [[eBPF Programs|eBPF-Programs]] and [[Observability Backends|Observability-B
 | Binary | What it does |
 |--------|--------------|
 | `upc-bootctl` | UPC kernel image loader + boot dispatcher (ASCEND-LINUX) |
-| `upc-tty-bridge` | WebSocket bridge for UPC tty streams |
+| `upc-tty-bridge` | WebSocket bridge for UPC tty streams; same-origin WebSockets only, extra origins via `WS_ALLOWED_ORIGINS` (doom-bridge too) |
 | `gjallarhorn-sender` / `-listener` | Emit / receive UPC trigger packets (Mímir's Law) |
 | `doom`, `doom-loader`, `doom-bridge`, `doom-cpu-dump` | Doom engine CLI, ROM/RAM loader, BPF map access, CPU state dump |
 | `doom-go-injector`, `doom-injector-c` | Packet injectors (Go, raw AF_PACKET C) |

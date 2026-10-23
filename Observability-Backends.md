@@ -13,14 +13,16 @@ Unheaded emits OpenTelemetry-compatible signals (metrics, logs, traces). Users p
 | **Dashboards** | Grafana, Kibana, Datadog, custom | Unheaded Dashboard (vanilla JS) |
 | **SIEM** | Elastic SIEM, Splunk Enterprise Security, Wazuh | Custom Wotan SIEM integration |
 
-## What runs today (west, 2026-10-15)
+## What runs today (west, 2026-10-18)
 
 | Piece | State |
 |---|---|
 | `unheaded_http_*` metrics on every service | live (`httputil.ServiceMetrics`) |
 | [[Service-Huginn]] host metrics, The Well, backup textfiles | live on `:9110/metrics`; its push to VictoriaMetrics fails (not running) |
-| VictoriaMetrics, Grafana, ClickHouse, Vector | in `docker-compose.yml`, **not running** on west |
-| Prometheus alert rules (`monitoring/prometheus/rules/`) | `promtool`-tested in CI; nothing evaluates them on west, Alertmanager receiver is `null` (FND-001) |
+| VictoriaMetrics, Grafana | in `docker-compose.yml`, running when the stack is up (Victoria scrapes 10 targets). Victoria's admin endpoints (delete_series, snapshots, force merge, cache reset, reload, pprof, flags) need the key volume-init makes: `docker exec unheaded-victoria cat /victoria-auth/admin.key`, passed as `?authKey=`; writes, queries and `/metrics` stay open |
+| ClickHouse | running with the stack; its own system log tables trimmed to fit 2G (`config/clickhouse/system-logs.xml`: text/trace/metric logs off, the rest 7-day TTL) |
+| Vector → ClickHouse logs | **Host journal: built, not yet deployed** (ADR-092 step 8): Vector reads `/var/log/journal` read-only through the `adm` group into `unheaded_logs.logs` (audit rows kept 455 days, the rest 90), schema applied by `clickhouse-schema`. Alerts: `monitoring/prometheus/rules/logs.yml` (JournalNotShipping, JournalShipErrors, VectorDown) on Vector's metrics, `host.docker.internal:9598`. **Container stdout does not ship**: open choice between the journald logging driver and a read-only socket proxy. East has no shipper |
+| Prometheus alert rules (`monitoring/prometheus/rules/`) | `promtool`-tested in CI and evaluated by the monitoring Prometheus on west. Only SLO error-budget burn notifies (ADR-100): policy, urgency labels, the capped mailer and how to switch it from dry-run to Gmail are in [[Alerting]]. Alertmanager's port is loopback-only (its API takes silences without auth); `monitoring/.env` needs `GRAFANA_ADMIN_PASSWORD` (the stack refuses to start without it) |
 | Logs | zerolog → Wotan `logs.<service>.<level>` → dashboard live tail ([[Log-Aggregation]]) |
 | Dashboard | live on `:20000`: overview (req/s, 5xx, p95), flow graph, logs, compliance |
 

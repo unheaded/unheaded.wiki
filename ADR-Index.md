@@ -6,8 +6,8 @@ Mirror of [docs/adr/ADR-INDEX.md](../docs/adr/ADR-INDEX.md) — the canonical so
 
 | Status | Count |
 |--------|-------|
-| Accepted | 47 |
-| Proposed | 15 |
+| Accepted | 48 |
+| Proposed | 14 |
 | Planned | 14 |
 | In Progress | 5 |
 | Deferred | 5 |
@@ -73,7 +73,7 @@ Mirror of [docs/adr/ADR-INDEX.md](../docs/adr/ADR-INDEX.md) — the canonical so
 | [051](../docs/adr/ADR-051-wave13-generate-path.md) | [WAVE13 — Forge generate-gemma4 path + KV-cache deferral](ADR-051-Wave13-Generate-Path) | **Accepted** (verdict: RETRAIN) | 2026-04-28 |
 | [052](../docs/adr/ADR-052-timeline-and-battleplan-source-of-truth.md) | [Timeline & Battle-Plan Source-of-Truth Policy (drift ≤ 7 days, in-tree only)](ADR-052-Timeline-and-Battleplan-Source-of-Truth) | **Accepted** (CI gate live) | 2026-04-27 |
 | [053](../docs/adr/ADR-053-hybrid-claude-zhenai-workflow-templates.md) | [Hybrid Claude + Local Zhenai Workflow Templates (cost-driven hybrid routing)](ADR-053-Hybrid-Claude-Zhenai-Workflow-Templates) | **Pipe Dream** (activates on cost/quality/strategic/personal trigger) | 2026-04-27 |
-| [055](../docs/adr/ADR-055-kev-poller-always-on-service.md) | [KEV Poller — Always-On Kingdom Service + K8s Cross-Host Pilot (CISA KEV + NIST NVD parity)](ADR-055-KEV-Poller-Always-on-Service) | **Planned** (Phase 0-5; first cross-host K8s workload) | 2026-04-27 |
+| [055](../docs/adr/ADR-055-kev-poller-always-on-service.md) | [KEV Poller — Always-On Kingdom Service + K8s Cross-Host Pilot (CISA KEV + NIST NVD parity)](ADR-055-KEV-Poller-Always-on-Service) | **Planned**; Phase 1 built 2026-10-19 (`cmd/kev-poller`), Phase 2 manifests written, nothing deployed | 2026-04-27 |
 | [056](../docs/adr/ADR-056-pgvector-auxiliary-corpus-sharding.md) | [pgvector Auxiliary Corpus Sharding for Trust-Tagged Retrieval (Wikipedia / Stack Overflow / RFCs / source code)](ADR-056-Pgvector-Auxiliary-Corpus-Sharding) | **Proposed** (gated on WAVE15 H0 passing) | 2026-05-02 |
 | [057](../docs/adr/ADR-057-unheaded-source-code-indexing.md) | [Unheaded Source Code Indexing for Semantic Retrieval (AST chunks + code-specialized embedder, first instance of ADR-056 pattern)](ADR-057-Unheaded-Source-Code-Indexing) | **Proposed** (gated on WAVE15 H0 + ADR-056 acceptance) | 2026-05-02 |
 | [058](../docs/adr/ADR-058-gcp-cost-alarm-bellis-tech.md) | [GCP Cost & API Utilization Alarms for bellis.tech (EDoS / cost-amplification DoS defense — free-tier project)](ADR-058-GCP-Cost-Alarm-Bellis-Tech) | **Planned** (~30 min of console work; no code dependencies) | 2026-05-02 |
@@ -114,7 +114,7 @@ Mirror of [docs/adr/ADR-INDEX.md](../docs/adr/ADR-INDEX.md) — the canonical so
 | [097](../docs/adr/ADR-097-compliance-crosswalk.md) | Compliance crosswalk: common controls in `compliance/catalog/controls.yaml` map many-to-many onto frameworks with publisher denominators (800-53 1014, FedRAMP L/M/H, CSF 2.0, 800-171, SSDF, SOC 2, ISO 27001); evidence that can fail (CI jobs, gates, signatures, host sysctl/sshd/probes, signed attestations); dashboard `/compliance` + CSV export | **Proposed** | 2026-09-30 |
 | [098](../docs/adr/ADR-098-findings-register-and-baseline-modes.md) | Rolling findings register (count generated from evidence, triage in `compliance/findings/register.yaml`, closes only when evidence passes) + host baselines in **audit** (default, SELinux permissive) or **enforcing** mode; enforcing gated on LICH-012 against the agent + 7-day clean soak + Stevie sign-off; does not amend ADR-043 | **Proposed** | 2026-09-30 |
 | [099](../docs/adr/ADR-099-remediation-as-code-and-control-profiles.md) | Remediation as code: each fix once as data from a closed action set; control profiles (`none`/`lab`/`cis-l1-server`/`all`) switch remediation, never detection; native executor, Ansible and runbook renderers; apply journal as evidence. Amended same day: state lives in The Well, YAML is seed and fallback, hosts act only on sealed snapshots | **Proposed** | 2026-10-01 |
-| [100](../docs/adr/ADR-100-sre-alongside-compliance.md) | SRE alongside compliance: SLOs as data and as crosswalk evidence, multi-window burn-rate alerts, every alert with a runbook and a firing test, Watchdog, blameless postmortems; first instance a per-service log-volume deviation SLO (spam and silence). Idea recorded, not started | **Proposed** | 2026-10-01 |
+| [100](../docs/adr/ADR-100-sre-alongside-compliance.md) | SRE alongside compliance: SLOs as data and as crosswalk evidence, multi-window burn-rate alerts, every alert with a runbook and a firing test, Watchdog, blameless postmortems; first instance a per-service log-volume deviation SLO (spam and silence). Built 2026-10-20: only SLO burn notifies (urgency page/ticket/none), capped alert-mailer in dry-run; log-volume and Watchdog not yet | **Accepted** | 2026-10-01 |
 | [101](../docs/adr/ADR-101-well-migration-ledger.md) | The Well's migrations: `db/migrations/MANIFEST` orders and routes every file, a `well_schema_migrations` ledger per database records each with its sha256, `db/init.sh` and `cmd/well-migrate` (check/status/apply/baseline) share both; drift refuses, lock and statement timeouts per migration | **Proposed** (in use on the live Well since 2026-10-15) | 2026-10-14 |
 | [102](../docs/adr/ADR-102-container-image-versions.md) | Container images use exact version tags (no `latest`, no floating minor), pinned to what runs today; upgrades are their own commits; digests deferred until a bot can bump them; reassess then | **Accepted** | 2026-10-15 |
 

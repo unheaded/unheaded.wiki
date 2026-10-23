@@ -28,14 +28,27 @@ networking.firewall = {
 };
 ```
 
-### Container Hardening
+### Service Isolation
 
-Every service container runs with NixOS-enforced hardening (see Architecture for full list):
-- `NoNewPrivileges = true`
-- Seccomp: `@system-service` allowlist, `~@privileged` denied
-- Filesystem: `ProtectSystem = "strict"`, `PrivateTmp`, `ProtectHome`
-- Capabilities: minimum required only (`CAP_NET_BIND_SERVICE`)
-- Process isolation: `PrivateDevices`, `ProtectKernelTunables`, `ProtectControlGroups`
+One service, one account (2026-10-18): every service runs as its own system
+account with no shell, no home and no group shared with another service.
+Never root, never `nobody`/`www-data`, never uid 1000 (a human account on the
+hosts).
+
+- **systemd units** (`deploy/systemd`): accounts from `deploy/sysusers.d/unheaded.conf`,
+  writable state only in the unit's own `StateDirectory`, `UMask=0077`, no
+  capabilities, `ProtectSystem=strict`, `ProtectProc=invisible`, `@system-service`
+  minus `@privileged @resources`. Details: [[Systemd Units|Systemd-Units]].
+- **Containers** (`docker-compose.yml`): one numeric uid each from `pkg/uids`
+  (Unheaded services 16720-16759, telemetry 16700-16719, infrastructure 16780-16799,
+  postgres the image's 70), `read_only`, `cap_drop: ALL`, `no-new-privileges`.
+  No container holds the Docker socket (traefik reads its routes from a file).
+- **Enforced**: `pkg/uids` tests hold compose, the Dockerfile and the k8s
+  manifests to the registry; `scripts/check-compose-hardening.sh` and
+  `scripts/check-systemd-units.sh` run in CI.
+- **Not yet** (FND-010): the baseline agent, the Doom units and the Well's
+  backup jobs still start as root; the undeployed alternate compose files
+  (FND-009) are baselined, shrink-only.
 
 ### Secrets Management
 
@@ -147,18 +160,22 @@ The NIST 800-207 Zero Trust Architecture principle provides a strong foundation:
 | Tool | Purpose | Where |
 |------|---------|-------|
 | gosec | Go static analysis, ratcheted per rule | `scripts/check-gosec-ratchet.sh`, CI |
-| govulncheck, cargo-audit, grype, trivy | Dependency and image vulnerabilities | `.github/workflows/` |
-| gitleaks + shrink-only baseline | Secrets in the tree | `scripts/check-secrets-baseline.sh` |
-| bandit, ruff, shellcheck, eslint, clippy | Python, shell, JS and Rust lint (gating) | CI |
+| govulncheck, cargo-audit, pip-audit, grype, trivy | Dependency and image vulnerabilities; pip-audit's accepted findings may only shrink | `.github/workflows/`, `scripts/check-python-audit.sh` |
+| Dependency baseline | No third-party package (go.sum, Cargo.lock, requirements, package.json) enters unrecorded (ADR-096) | `scripts/check-dependency-baseline.sh` |
+| Image tags | No new floating image tag; the existing ones may only shrink (ADR-102) | `scripts/check-image-tags.sh` |
+| Unit binaries / accounts | Every systemd unit runs a binary the repo builds, as its own sysusers account | `scripts/check-unit-binaries.sh`, `scripts/check-systemd-units.sh` |
+| gitleaks (pinned binary, sha256) + shrink-only baseline | Secrets in the tracked tree | `scripts/check-gitleaks.sh`, `scripts/check-secrets-baseline.sh` |
+| ruff, shellcheck, clippy | Python, shell and Rust lint (gating) | CI |
+| oxlint (pinned binary, sha256) | JavaScript lint (gating); replaced eslint, the only npm use (ADR-006) | `scripts/check-js-lint.sh` |
+| release freshness | Pinned tools (oxlint, gitleaks, syft, grype, helm, kubeconform; all in `scripts/lib/tool-pins.sh`) fail once a newer release is 7 days old; each is sha256-checked on every use (`scripts/lib/fetch-tool.sh`) | `scripts/check-tool-freshness.sh` |
+| Helm chart lockdown | Every rendered container: read-only root, no privilege escalation, drop ALL, not privileged; no host namespaces (default/dev/prod values) | `scripts/check-helm-security.sh` |
+| hadolint | Dockerfile lint: a Dockerfile it cannot parse fails; (rule, file) counts may only shrink | `scripts/check-hadolint.sh` |
+| bandit | Python security lint (reporting only) | CI |
 | syft | SBOM | CI |
 | Meta-gate | Plants a violation in every gate and requires it to fail | `scripts/check-gates-can-fail.sh` |
+| Go fuzz targets | Every package with Fuzz functions, 10 s each, on every security run | `.github/workflows/security.yml` (lich-fuzz) |
 | LICH campaigns | Fuzz / red team (ADR-062); LICH-005 fuzzes `.bpf.o` through the real loader into `bpf(2)` | `tomb/lich/`, `crates/*/fuzz/` |
 | Fuzz targets | MBC interpreter fuzzing | `crates/monad-mbc/fuzz/` |
-
-------|---------|----------|
-| gosec | Go static security analysis | `Makefile` lint target |
-| Fuzz targets | MBC interpreter fuzzing | `crates/monad-mbc/fuzz/` |
-| Lich campaigns | Targeted attack testing | `tests/security/doom/` (planned) |
 | Seccomp profiles | Syscall filtering | `nix/modules/hardening.nix` |
 | Network policies | Firewall rules | `nix/containers/*.nix` |
 

@@ -57,6 +57,7 @@
 - [[Kanban|Service-Kanban-App]]
 - [[Akira|Service-Akira]]
 - [[Huginn|Service-Huginn]]
+- [[kev-poller|Service-KEV-Poller]]
 
 **S36 Four Pillars**
 - [[Port Registry|Port-Registry]]
@@ -84,6 +85,8 @@
 - [[Kingdom Mode Math|Kingdom-Mode-Math]]
 
 **Operations**
+- [[Overlay Network|Overlay-Network]]
+- [[Alerting]]
 - [[Systemd Units|Systemd-Units]]
 - [[Runbooks]]
 
