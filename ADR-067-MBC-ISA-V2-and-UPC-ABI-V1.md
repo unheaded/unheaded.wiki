@@ -1,6 +1,6 @@
 # ADR-067: MBC ISA v2 + UPC ABI v1
 
-**Status:** Accepted (Phase 0 complete 2026-05-08)
+**Status:** Accepted (decisions made 2026-05-08; implementation lands across Phase 0)  
 **Date:** 2026-05-08
 
 > Wiki stub generated 2026-05-11. See the canonical ADR for full text + rationale.
@@ -40,7 +40,7 @@ Closed at task #41. All 5 opcodes implemented in monad-mbc + monad-cpu-ebpf, tes
 ## Cross-references
 
 - [ADR Index](ADR-Index.md)
-- [ADR-072](ADR-072-boot-magic-byte-ordering.md) — BOOT_MAGIC byte-ordering
+- [[ADR-072|ADR-072-Boot-Magic-Byte-Ordering]] — BOOT_MAGIC byte-ordering
 - [Architecture overview](Architecture.md)
 - `docs/doom/UPC_BOOT_PROTOCOL_V2.md` — boot protocol that consumes these opcodes
 - `references/battle-plan-ascend-linux-2026-05-08.md` §3 (Phase 0)

@@ -18,7 +18,7 @@ Unheaded emits OpenTelemetry-compatible signals (metrics, logs, traces). Users p
 | Piece | State |
 |---|---|
 | `unheaded_http_*` metrics on every service | live (`httputil.ServiceMetrics`) |
-| [[Service-Huginn]] host metrics, The Well, backup textfiles | live on `:9110/metrics`; its push to VictoriaMetrics fails (not running) |
+| [[Service-Huginn]] host metrics, The Well, backup textfiles | live on `:9110/metrics`; pushes to VictoriaMetrics on `:8428` (the main compose `victoria`), and the push fails while that container is down |
 | VictoriaMetrics, Grafana | in `docker-compose.yml`, running when the stack is up (Victoria scrapes 10 targets). Victoria's admin endpoints (delete_series, snapshots, force merge, cache reset, reload, pprof, flags) need the key volume-init makes: `docker exec unheaded-victoria cat /victoria-auth/admin.key`, passed as `?authKey=`; writes, queries and `/metrics` stay open |
 | ClickHouse | running with the stack; its own system log tables trimmed to fit 2G (`config/clickhouse/system-logs.xml`: text/trace/metric logs off, the rest 7-day TTL) |
 | Vector → ClickHouse logs | **Host journal: built, not yet deployed** (ADR-092 step 8): Vector reads `/var/log/journal` read-only through the `adm` group into `unheaded_logs.logs` (audit rows kept 455 days, the rest 90), schema applied by `clickhouse-schema`. Alerts: `monitoring/prometheus/rules/logs.yml` (JournalNotShipping, JournalShipErrors, VectorDown) on Vector's metrics, `host.docker.internal:9598`. **Container stdout does not ship**: open choice between the journald logging driver and a read-only socket proxy. East has no shipper |
@@ -28,34 +28,17 @@ Unheaded emits OpenTelemetry-compatible signals (metrics, logs, traces). Users p
 
 ## How It Works
 
-```
-eBPF Data Plane → Wotan Ring Buffer → ObservabilityAdapter interface
-                                              │
-                                              ├── prometheus/    → scrape configs, recording rules
-                                              ├── grafana/       → dashboard JSON, datasources
-                                              ├── elk/           → Logstash pipelines, Kibana index patterns
-                                              ├── fluentd/       → Fluent Bit configs, parsers
-                                              ├── jaeger/        → collector config, trace export
-                                              ├── nagios/        → check configs, NRPE integration
-                                              ├── flume/         → agent configs, channel definitions
-                                              ├── loki/          → Promtail config, log labels
-                                              └── alertmanager/  → alert rules, routing trees
-```
-
-Each adapter is a config generator — it consumes Unheaded's signal schema and produces valid, working configs for the target tool. No code changes needed. Drop in, start collecting.
+Adapters are config generators in `pkg/observability/` (`prometheus.go`, `grafana.go`, `elk.go`, `fluentd.go`, `jaeger.go`, `loki.go`, `nagios.go`, `zerolog.go`). Each consumes Unheaded's signal schema and emits a config for the target tool. Backends known to the package: prometheus, grafana, elk, fluentd, jaeger, nagios, loki, wotan (planned). Datadog, InfluxDB, Splunk, Flume, Zipkin, Tempo and the SIEMs in the table above have no adapter yet.
 
 ## CLI Usage
 
 ```bash
-# Generate Prometheus scrape config + Grafana dashboards
-unheaded observe --backend=prometheus,grafana   # cmd/unheaded-cli --output=./observability/
-
-# Generate ELK stack configs
-unheaded observe --backend=elk --output=./observability/
-
-# Generate everything
-unheaded observe --backend=all --output=./observability/
+unheaded observe list                                        # backends and their status
+unheaded observe config --backend elk --service timeguru [--host localhost:9200]
+unheaded observe dashboard --service timeguru               # Grafana dashboard JSON
 ```
+
+`observe config` supports `elk`, `fluentd`, `loki`, `jaeger` and `nagios`, and prints to stdout (`cmd/unheaded-cli/cmd/observe.go`).
 
 ## Phased Roadmap
 
@@ -67,7 +50,9 @@ unheaded observe --backend=all --output=./observability/
 
 ## Licensing
 
-All supported backends are open source (Apache-2.0, MIT, GPL, or similar). Unheaded adapter configs are MIT-licensed. See [LICENSES/THIRD_PARTY.md](../LICENSES/THIRD_PARTY.md) for attribution.
+All supported backends are open source (Apache-2.0, MIT, GPL, or similar). Unheaded's adapter code is GPL-3.0-or-later. See [LICENSES/THIRD_PARTY.md](../LICENSES/THIRD_PARTY.md) for attribution.
+
+Profiling a running service (pprof, flame graphs, BPF counters): [[Profiling]].
 
 ---
 

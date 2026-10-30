@@ -19,6 +19,8 @@ The sets are kept on a different physical disk from the data, so one dead disk c
 
 `globals.sql` (roles, **no password hashes**), one `pg_dump -Fc` per database, `cluster.env` (superuser name, server version), `rowcounts.tsv` (exact counts in each dump's snapshot), `SHA256SUMS`. A set appears only when every step passed.
 
+**Training captures are in it.** Once migration 033 is applied, `unheaded_app.zhen_captures` holds the prompts and answers of both brains (Kingdom data, T0/T1, redacted and re-scanned at ingest; only `app_zhen` and the owner can read them) and `zhen_capture_labels` their outcomes. Both are in the nightly `unheaded_app` dump and so in the east offsite copy, for 14 sets. A capture removed by `zhen_captures_purge()` (retention: 180 days unless an export references it; quarantined captures at once) is still in the sets taken before the purge until they rotate out, two weeks later. To get one out of the backups sooner, the set has to be deleted. See [[Zhen Training Data|Zhen-Training-Data]].
+
 ## Schedule
 
 West is not up 24/7. Every timer is `Persistent=`, so a run missed while west was off starts within ~20 min of the next boot.
@@ -28,7 +30,7 @@ West is not up 24/7. Every timer is `Persistent=`, so a run missed while west wa
 | `unheaded-well-backup.timer` | nightly 03:30 | `db-backup.sh` as `well_backup` |
 | `unheaded-well-offsite.service` | after each good backup | verifies the set, SFTPs it to east |
 | `unheaded-well-drill.timer` | Sundays 05:00 | restores the newest set into a throwaway container, compares every row count |
-| `unheaded-well-offsite-check.timer` (east) | daily 06:00 | verifies every set's SHA256SUMS, newest < 36 h, prunes to 14 |
+| `unheaded-well-offsite-check.timer` (east) | daily 06:00 | verifies every set's SHA256SUMS (a set without one is bad), newest < 36 h, keeps the newest 14 that verify |
 
 East's account `well-backup-copy` is nologin, key-only and chrooted, and it can add files but never delete or rename them. A compromised west cannot wipe east. East's check fails while west has been off for more than 36 h, because the offsite copy really is stale.
 
@@ -36,7 +38,7 @@ East's account `well-backup-copy` is nologin, key-only and chrooted, and it can 
 
 Each job writes a `.prom` file to `/var/lib/unheaded/textfile` on success only; Huginn forwards it. `monitoring/prometheus/rules/well.yml`: backup late (> 26 h), missing (> 50 h), offsite late (> 26 h), drill late (> 8 days), metrics absent. Each waits 45 min so the boot catch-up does not fire them.
 
-**Today nothing evaluates these rules:** the monitoring stack (VictoriaMetrics, Prometheus/Alertmanager) is not running on west, and Alertmanager's receiver is `null` (finding FND-001). Until it is, check by hand: `journalctl -u unheaded-well-backup` and `curl -s localhost:9110/metrics | grep unheaded_well_`.
+The monitoring Prometheus on west evaluates these rules (FND-001: stack running since 2026-10-20). They are all `urgency: none`, so none mails anyone; what notifies is the `well-backups` SLO, as a ticket in the daily digest, once alert-mailer leaves dry-run ([[Alerting]]). By hand: `journalctl -u unheaded-well-backup` and `curl -s localhost:9110/metrics | grep unheaded_well_`.
 
 ## Commands
 

@@ -8,24 +8,29 @@ Zhen is Unheaded's AI-assisted development system. It combines retrieval-augment
 ┌─────────────────────────────────────────┐
 │              Zhen Pipeline              │
 ├─────────────┬───────────┬───────────────┤
-│  Embedding  │   FAISS   │  llama.cpp    │
-│  Pipeline   │   Index   │  (selector)   │
+│  Question   │   vor     │  llama.cpp    │
+│  shaping    │  :9876    │  :8081        │
 ├─────────────┼───────────┼───────────────┤
-│  Codebase   │  ~1.5M    │  Gemma-4 LoRA │
-│  Ingestion  │  Vectors  │  (forge)      │
+│ pkg/vorquery│ ~2.3k md  │  model from   │
+│ zhen_rag.py │  topics   │  the selector │
 └─────────────┴───────────┴───────────────┘
 ```
 
 ## RAG Pipeline
 
-- **Embedding model:** Sentence transformers for code and documentation
-- **Vector store:** FAISS index, ~1.5M vectors over the Unheaded codebase (2026-03 count)
-- **Chunk strategy:** AST-aware splitting for Go and Rust, section-aware for Markdown
-- **Retrieval:** Top-k similarity search with reranking
+Since WAVE15 (2026-05) retrieval is `vor` (`vor serve`, :9876), not the old FAISS index: Unheaded's markdown (docs, ADRs, wiki) plus vor's own cheatsheets, each labelled with a source trust.
+
+- **Question shaping** (`raft/scripts/zhen_rag.py` for the web UI; `pkg/vorquery` for zhen-rag, zhen-agent, zhen-agentd, zhen-cli; a test keeps them identical): question words are dropped before the search, and topics whose *name* carries every query term (`Service-Wotan` for "what is wotan") are interleaved with vor's hits. Agent-worktree copies (`.claude/worktrees/`) are skipped.
+- **Fetch:** the top 5 unique topics, by exact name (`/api/topics/<name>`; vor 2044c0f fixed mixed-case names resolving to a different topic).
+- **Run vor with swap off.** A search scans every topic; when west swaps, a paged-out index turns 0.1 s into 20 s. Start it as `systemd-run --user --scope --collect -p MemorySwapMax=0 --unit=unheaded-vor vor serve &`. The web UI waits up to 60 s for vor.
+- **Memory recall:** `all-MiniLM-L6-v2` embeddings of past questions, display only.
 
 ## Models and training
 
 - **Inference:** llama.cpp `llama-server` with a model chosen from the UI's selector (ADR-060). Keys come from `scripts/switch-model.sh`: `qwen-7b`, `deepseek`, `deepseek-cpu`, `qwen-coder-14b`. A swap goes through a Champion-gated `model_switch`.
+- **Model pins:** every GGUF's sha256 is pinned in `scripts/lib/model-pins.sh` (`MODEL_SHA256[<key>]`). A swap, and `switch-model.sh --dry-run <key>`, hashes the file and refuses with exit 4 when it differs or the key has no pin; `--check` stays a fast fit-only answer and hashes nothing. Adding a model = put the file in `/var/zhen/models`, add its `MODEL_FILE`/`MODEL_FLAGS`/`MODEL_NAME` in `switch-model.sh` and its hash in `model-pins.sh`. `--no-verify` is for local experiments only; it is logged (stderr and syslog tag `switch-model`). The memory embedder is pinned the same way (`EMBEDDER_SHA256`, `EMBEDDER_REVISION`): `raft/start-zhen.sh` exports them as `ZHEN_EMBEDDER_SHA256`/`ZHEN_EMBEDDER_REVISION` and the web UI refuses to start on a mismatch.
+- **System prompt:** one copy, `pkg/zhenrag` (`SystemPrompt(Chat|Web|Agent)`), used by `cmd/zhen-rag`, `cmd/zhen-cli`, `pkg/agent` and, through the generated `raft/scripts/zhen_prompt_generated.py`, the web UI. The destructive-verb list the prompts name and the Champion's Rule 3 regexp come from the same table (`zhenrag.Verbs`). After editing either, run `go generate ./pkg/zhenrag/...` and `make coding-gate-ci`; `go run ./pkg/zhenrag/gen -dump chat|web|agent` prints a rendered prompt.
+- **Runbooks before execute:** a live `runbook_execute` runs only a runbook whose sha256 is in `runbooks/MANIFEST.sha256` (`scripts/runbook-manifest.sh --write` after editing a runbook; `scripts/check-runbooks.sh` fails CI when it is stale), refuses an unapproved runbook whose executed commands match the destructive-verb pattern, and runs a private copy of the bytes it checked. Dry runs skip all three.
 - **Training (zhenai-forge):** Rust LoRA trainer with GPU kernels, on **Gemma 4 E2B** (fits west's VRAM). Mistral-7B was the original target; on the 14 GB APU it never learned (Wave 10D).
 - **Results so far:** WAVE12 Kingdom RAFT LoRA cut held-out eval loss from 21.10 to 6.78 (ADR-050). WAVE13 Phase 2's quality verdict was **RETRAIN**: 0 of 8 prompts better than base (ADR-051). The WAVE14 retrain (≥ 3 epochs) is still pending.
 
@@ -35,12 +40,110 @@ Zhen is Unheaded's AI-assisted development system. It combines retrieval-augment
 |---|---|
 | Web UI + RAG (Flask) | `raft/zhen_app.py` (port 20103) |
 | Champion (gated actions: kanban, files, runbooks, model switch) | `pkg/champion/` (ADR-019) |
-| Agent daemon | `cmd/zhen-agentd` (actions + kanban in The Well as `app_zhen`) |
+| Agent daemon | `cmd/zhen-agentd` (actions + kanban in The Well as `app_zhen`). The web UI's chat goes through it (`/api/v1/agent/ask`): with the daemon down the UI answers 503 "the gate is required", never falling back to llama-server. The daemon refuses to start without auth (`AUTH_API_KEYS`, or `-no-auth` on loopback only); the UI sends `ZHEN_AGENTD_API_KEY` as `X-API-Key` (`raft/start-zhen.sh -gated` wires both). Browser POSTs carry a CSRF token; the UI sets no CORS headers |
 | CLI | `cmd/zhen-cli` (ADR-059) |
-| MCP server for Claude Code | `raft/zhen_mcp_server.py` |
+| Claude API bridge (`-route auto`: local model first, Claude on failure) | `cmd/zhen-claude`, `pkg/claudebridge` (ADR-104) |
+| Training capture (opt-in, redacted JSONL) | `pkg/zhencapture` ([format](../docs/architecture/zhen-capture.md)) |
+| MCP server for Claude Code | `cmd/zhen-mcp` (every call through the Champion; stdio transport `pkg/mcpserver`, shared with `cmd/lich-mcp`), registered in `.mcp.json` (server `zhen`, launched by `scripts/zhen-mcp.sh`) |
 | Forge (training) | `crates/zhenai-forge/` (ADR-048 backend trait) |
 
 **On west today (2026-10-15):** none of these is running. Zhen is started on demand.
+
+### Using the MCP server from Claude Code
+
+The repo's `.mcp.json` registers the server as `zhen`. Claude Code asks once
+whether to trust project servers; after that the tools appear as
+`mcp__zhen__<tool>`. It runs read-only: `file_write`, `file_patch` and
+`runbook_execute` stay hidden unless the server's environment sets
+`ZHEN_MCP_ALLOW_WRITE=1` / `ZHEN_MCP_ALLOW_EXEC=1`, which `.mcp.json` does not.
+
+Every tool runs through the Champion (`pkg/champion`): file and runbook tools
+through `Dispatch`, `corpus_search` (vor, `VOR_URL`, default
+`http://127.0.0.1:9876`), `service_health` and `local_llm` after
+`AcceptToolCall`. So the path allowlist (symlinks resolved, `.env`,
+`secrets`, `credentials`, keys denied) and the destructive-verb rule apply to
+every call, including a `local_llm` prompt. A flag is the operator's grant for
+that one server process: an enabled write carries a `direct-user` reference
+naming the flag, and still meets the write cap, `openat2` writes and, for a
+live `runbook_execute`, `runbooks/MANIFEST.sha256`. A refused or failed call is
+an `isError` result (`ACCESS DENIED: ...` for a gate refusal). The Champion's
+action rows and one line per call go to the server's stderr as JSON.
+
+`local_llm` lets Claude ask the local model directly: one chat completion from
+llama-server's OpenAI-compatible API (`ZHEN_LOCAL_LLM_URL`, default
+`http://127.0.0.1:8081`). It never starts or swaps a model; if nothing is
+listening the call fails with a message saying so. Start the model yourself
+with `scripts/switch-model.sh <key>` (it runs the memory fit check). Set
+`ZHEN_CAPTURE_DIR` in the server's environment to record each call, redacted,
+for training ([format](../docs/architecture/zhen-capture.md)).
+
+`scripts/zhen-mcp.sh` runs `bin/zhen-mcp`; build it with
+`make build-zhen-mcp` (and again after pulling changes to it). Without the
+binary the script exits non-zero naming that target (`/mcp` in Claude Code
+shows the server as failed). `scripts/check-zhen-mcp.sh` runs the handshake
+Claude Code performs against a fresh build; CI runs it. The Python server
+(`raft/zhen_mcp_server.py`) was retired 2026-10-27 (S-CHAMPION-HARDENING
+Phase 10).
+
+## Scheduler
+
+Zhen runs approved runbooks on a schedule from inside `zhen-agentd`
+(`-scheduler`), so every run meets the Champion gate, the runbook manifest and
+the audit log, under the daemon's own unit and nologin user. The Python
+scheduler (`raft/zhen_scheduler.py`, ADR-028) was retired 2026-10-27
+(S-CHAMPION-HARDENING Phase 8).
+
+**Unit.** `deploy/systemd/zhen-agentd.service` runs
+`-scheduler -schedules /etc/unheaded/zhen/schedules.yaml
+-schedules-state /var/lib/zhen-agentd/schedules-state.json`; `-metrics-addr`
+(env `ZHEN_METRICS_ADDR`, west: `[fd00:dead:beef::1]:20105`) serves `/metrics`
+alone on the WireGuard address for Prometheus (job `zhen-agentd`); the API
+stays on `127.0.0.1:20105`.
+
+**Config.** `configs/zhen-schedules.yaml`, installed as
+`/etc/unheaded/zhen/schedules.yaml` (`root:zhen-agentd`, 0640; the daemon never
+writes it):
+
+```yaml
+version: 1
+jobs:
+  - name: service-health-sweep          # [a-z0-9-]{1,64}
+    runbook: observe/service-health-sweep # category/name under runbooks/
+    every: 6h                           # <N>m|<N>h (5m..744h), daily@HH:MM, weekly@sun@HH:MM
+    enabled: true                       # default
+```
+
+A job may name only a runbook whose `metadata.status` is `approved`, or that
+carries no status (ADR-024 "Authorship and approval"). A draft or stub makes
+the file refuse to load, and the status is checked again before every run.
+Times are the host's local time; an interval counts from the last run, with no
+catch-up burst after downtime.
+
+**Adding a job.** Edit the file and restart the daemon, or type
+`schedule <runbook> every <interval>` in the web UI (`unschedule <runbook>`,
+`list schedules`, `emergency stop` pauses everything, `resume schedules`). The
+UI calls `POST /api/v1/scheduler/{add,remove,pause}` (and `list`) on loopback;
+the changes are the mutating tool `schedule_update`, so they need a direct-user
+justification (a model cannot schedule anything) and persist to
+`-schedules-state`.
+
+**Where runs show up.** Each run is one Kanban card (type `scheduled-run`,
+owner `zhen-scheduler`; done on success, review on failure, the worker never
+takes it) and one `zhen_agent_runs` row with `mode = 'scheduled'` (migration
+037; no branch, never reviewed). A runbook that exits non-zero, including a
+failed `verification:` section, is a failed run with its output's tail in
+`error`. Cards need `-kanban-store=pg` with `WELL_KANBAN_DSN` (the board's
+writer, `app_kanban`); run rows need `WELL_APP_ZHEN_DSN`. Without them a run
+still happens and is kept in memory (`GET /api/v1/scheduler/list` shows the
+last run of each job); `zhen_scheduler_record_failures_total` counts what the
+Well refused. Events also go to `audit_events` and Wotan `zhen.agent.runs`
+(`-audit-well`, `-audit-wotan`).
+
+**Heartbeat.** Every 60 s tick, paused or not, sets
+`zhen_scheduler_heartbeat_timestamp_seconds` and publishes
+`zhen.scheduler.heartbeat`. `ZhenSchedulerStalled`
+(`monitoring/prometheus/rules/zhen.yml`) fires when it is absent or stale for
+15 minutes; runbook `runbooks/observe/zhen-scheduler-stalled.yaml`.
 
 ## Vision
 
@@ -59,7 +162,7 @@ Zhen is designed to progressively build itself and Unheaded:
 
 ---
 
-*Last updated: 2026-10-15*
+*Last updated: 2026-10-27*
 
 ---
 

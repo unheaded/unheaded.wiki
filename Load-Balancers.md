@@ -4,6 +4,8 @@ Three-layer load balancing protecting every shoulder of the Kingdom.
 
 > **What runs (2026-10-15):** the main `docker-compose.yml` uses **Traefik** as its edge (80/443/50051, dashboard on `127.0.0.1:21000`). The HAProxy + Nginx stack below is a separate, optional compose file (`docker/docker-compose.loadbalancers.yml`) and the Kubernetes `haproxy-ingress`; neither is running on west.
 
+> **Validated (2026-10-27):** both `docker/haproxy/{edge,internal}/haproxy.cfg` pass `haproxy -c` under `haproxy:2.9.15-alpine` and haproxy 3.0 (`scripts/check-haproxy-cfg.sh`, CI). The trace id is captured per HTTP frontend into `txn.trace_id` and logged JSON-escaped; the edge keeps one well-formed client `X-Trace-Id` and mints a UUID otherwise. Backends resolve through Docker's DNS at runtime (`resolvers docker`). The edge's TLS certs live in `docker/haproxy/edge/certs/` (gitignored; dev cert from `scripts/gen-haproxy-dev-cert.sh`).
+
 ## Architecture
 
 | Layer | Technology | Port | Role |
@@ -14,15 +16,15 @@ Three-layer load balancing protecting every shoulder of the Kingdom.
 
 ## Deployment Targets
 
-All services are documented for 4 deployment methods:
+Deployment methods:
 
 | Target | Method | Config Source |
 |--------|--------|--------------|
-| Docker Compose | `docker compose -f docker/docker-compose.loadbalancers.yml up` | `docker/` |
+| Docker Compose | `docker compose -f docker-compose.yml -f docker/docker-compose.loadbalancers.yml up -d haproxy-edge haproxy-internal` (an overlay: control/data networks come from the main file; the edge ports 21080/21443 are Traefik's while the main stack runs, so stop `unheaded-traefik` first) | `docker/` |
 | Bare Metal | systemd units + apt packages | Manual install |
 | LXD | System containers with proxy devices | `lxc launch` |
 | containerd | OCI containers with `ctr run` | `ctr` CLI |
-| NixOS | Declarative modules | `nix/modules/haproxy-*.nix`, `nix/modules/nginx-sidecar.nix` |
+| NixOS | Not written: no HAProxy or Nginx module under `nix/modules/`; `nix/containers/gateway.nix` defines the nginx gateway only | — |
 
 ## Telemetry
 
@@ -30,7 +32,7 @@ All services are documented for 4 deployment methods:
 |--------|----------|-----------|
 | Metrics | HAProxy PROMEX + Nginx stub_status → Prometheus → VictoriaMetrics | `06_loadbalancers.json` |
 | Logs | JSON format → Promtail → Loki | Grafana Explore |
-| Alerts | 7 rules in `loadbalancers.yml` → AlertManager | PagerDuty/Slack (TBD) |
+| Alerts | None today: the 7 rules in `loadbalancers.yml` were deleted 2026-10-27 because nothing scraped `haproxy_*`/`nginx_*` (S-WELL-SPRING Step 163). They return, with promtool tests, when an exporter is scraped | Alertmanager |
 
 ## Interchangeable Alternatives
 

@@ -28,6 +28,7 @@ The UPC is a virtual CPU implemented in the eBPF runtime. Monad packets are the 
 - [[Unheaded Protocol|Unheaded-Protocol]] — Monad + Sophia + Wotan + MBC + Shim + PQC tied together
 - [[Dream Ladder|UPC-Dream-Ladder]] — six-level ascent (L1→L6), per-level status
 - [[Linux on UPC|Linux-on-UPC]] — ASCEND-LINUX: interactive shell + FS reader (Phase 1 complete 2026-07-02), owned kernel (2026-07-07), EVOLUTION-1
+- [[UPC Cartridges|UPC-Cartridges]] — signed MBC network functions run per flow by `cartridge-ebpf` (ADR-108, Proposed): format, signing, registry, load/swap, metrics
 - [[Doom on UPC|Doom-on-UPC]] — L3 computational-completeness proof
 
 ## The Protocol (specifications)
@@ -39,9 +40,11 @@ The UPC is a virtual CPU implemented in the eBPF runtime. Monad packets are the 
 - [[The First Packet|The-First-Packet]]
 - [[MBC ISA Reference|MBC-ISA-Reference]]
 - [[Error Registry|Error-Registry]]
+- [[PQC Authentication|PQC-Authentication]]
 
 ### Internet-Drafts
 
+- [[Drafts Index|Drafts-Index]]
 - [[Foundation-06|Draft-Protocol-Foundation-06]]
 - [[Sophia-03|Draft-Sophia-Dictionary-03]]
 - [[Wotan-03|Draft-Wotan-Memory-03]]
@@ -58,9 +61,15 @@ The UPC is a virtual CPU implemented in the eBPF runtime. Monad packets are the 
 
 ## Architecture Decision Records
 
-Canonical mirror: [[ADR Index|ADR-Index]] (99 entries, synced 2026-10-15).
+Canonical mirror: [[ADR Index|ADR-Index]] (105 entries, synced 2026-10-23).
 
 Recent:
+- ADR-108 — MBC cartridges: signed MBC network functions run per flow by `cartridge-ebpf` (Proposed, RFC Editor items open, 2026-10-23)
+- ADR-107 — Chaos safety envelope: one engine, blast-radius allowlist, dry run by default (Proposed, 2026-10-23)
+- ADR-106 — Two brains, one gate: Zhen + Claude share one confirmation gate, audit and privacy tier; routing from a pre-registered eval (Proposed, 2026-10-23)
+- ADR-105 — Hybrid ML-KEM key exchange, crypto inventory (CBOM), signed evidence and drift (Proposed, 2026-10-23)
+- ADR-104 — ZhenAI → Claude API bridge (Proposed, built, 2026-10-23)
+- ADR-103 — Service auth: per-service Ed25519 JWTs (Proposed, design only, 2026-10-23)
 - ADR-102 — Container images use exact version tags (Accepted, 2026-10-15)
 - ADR-101 — The Well's migration ledger, `cmd/well-migrate` (Proposed; in use live since 2026-10-15)
 - ADR-097 / 098 / 099 — Compliance crosswalk, findings register, remediation as code (Proposed)
@@ -74,8 +83,12 @@ Recent:
 - [[Security Overview|Security]]
 - [[Security Audit|Security-Audit]]
 - [[Security TODOs|Security-TODOs]]
+- [[Post-Quantum Key Exchange|Post-Quantum-Key-Exchange]] — hybrid ML-KEM on every TLS link we own, the CBOM, the PQ-KEX lint, what is still classical (ADR-105)
 - [[LICH Fuzzing Campaigns|LICH-Campaigns]]
 - [[Dark Grimoire|Dark-Grimoire]]
+- [[SBOM]]
+- [[Releases]] — tag-driven release workflow: govulncheck, binaries, debs, signatures
+- [[Compliance Paperwork|Compliance-Paperwork]] — policy, posture, IR plan v2, contingency plan, SSP, privacy pack, attestation drafts for signing
 
 ## Services
 
@@ -89,6 +102,16 @@ Recent:
 - [[Akira|Service-Akira]] — health checks + percentage consensus (ADR-029)
 - [[Huginn|Service-Huginn]] — host metrics agent on each host (ADR-084)
 - [[kev-poller|Service-KEV-Poller]] — CISA KEV feed, tagged against what we run (ADR-055)
+- [[Sword|Service-Sword]] — deploys through Cuirass: rolling, blue-green, canary with analysis, rollback
+- [[Auth issuer|Service-Auth]] — built-in OIDC issuer: password login, 15-minute EdDSA tokens, JWKS (ADR-103)
+- [[Steel Echo|Steel-Echo]] — the game-day workload: `serve` with fault knobs, `load` meter, Monad lab sender/counter, images v1-v4
+
+## Deploy and Chaos (S-REAL-STEEL, live on west 2026-10-26)
+
+- [[Sword|Service-Sword]] — real deploys into LXD through Cuirass; rolling 75 s / 0.9915, blue-green one flip / 1 s gap, canary auto-rollback on 35 % errors and on 310 ms client-observed p99, manual rollback 80 s
+- [[Chaos Engineering|Chaos-Engineering]] — Yaldabaoth for real: one engine, allowlist, three abort paths, revert journal + `ExecStopPost`, ADR-100 steady state; netem, container kill, systemd stop/kill on east behind polkit, CHAOS-flagged packet faults in a lab netns
+- [[Game Days|Game-Days]] — what a game day is here, the window recipe, game day 1 results
+- [[Steel Echo|Steel-Echo]] — the workload and its images
 
 ## S36 Four Pillars
 
@@ -110,6 +133,7 @@ UPC-controlled OS baseline, drift detection, alerts-only self-healing. Two-plane
 
 Full record: [[Timeline]] (`references/timeline.md`).
 
+- **2026-10-23 → 10-26** S-REAL-STEEL: the deploy and chaos stubs replaced. Cuirass on the LXD HTTPS API (project `unheaded`, pihole invisible); Sword deploys `steel-echo` for real; Yaldabaoth injects real faults inside an allowlisted envelope; game day 1 chained deploy → inject → automatic rollback → revert with numbers ([[Game Days|Game-Days]]). ADR-090 Accepted, 108 unreached packages deleted (E1).
 - **2026-10-13 → 10-15** The Well brought onto a migration ledger (ADR-101): TLS 1.3 only, an owner role per database, every password rotated out of the repo, nightly backups on a second disk + offsite to east, restore drill weekly ([[The Well|The-Well]], [[Well Backups|Well-Backups]]).
 - **2026-10-12** East back after an 11-day hang; ADR-092 log discipline; Huginn log-space alerts; `promtool` rule tests in CI.
 - **2026-09-30 → 10-01** Compliance crosswalk (ADR-097) across 800-53, FedRAMP, SOC 2, ISO 27001, CSF 2.0, 800-171, SSDF, CIS; findings register (ADR-098); remediation as code (ADR-099). CI red → green, reproduced locally.
@@ -145,6 +169,16 @@ Full record: [[Timeline]] (`references/timeline.md`).
 - [[The Well|The-Well]] — PostgreSQL: databases, roles, TLS, where everything lives on west
 - [[Well Backups|Well-Backups]] — backup locations (west + east), schedule, alerts, restore
 
+## AI
+
+- [[Zhen AI|Zhen-AI]]
+- [[Zhen Agents|Zhen-Agents]]
+- [[Zhen Audit|Zhen-Audit]]
+- [[Zhen Confirmation|Zhen-Confirmation]]
+- [[Zhen Privacy Tiers|Zhen-Privacy-Tiers]]
+- [[Zhen Routing|Zhen-Routing]]
+- [[Zhen Training Data|Zhen-Training-Data]]
+
 ## Lore & Naming
 
 - [[Lore Index|Lore-Index]]
@@ -169,6 +203,8 @@ Full record: [[Timeline]] (`references/timeline.md`).
 - [[Rust Components|Rust-Components]]
 - [[Demo Script|Demo-Script]]
 - [[Bug Kill Chain|Bug-Kill-Chain]]
+- [[Profiling]] — pprof on a loopback-only listener, BPF hardware counters (S-LOW-FRUIT)
+- [[Benchmarks]] — perf-benchmark scenarios (packet to browser, container start, HTTP load, HTTP/3) and the regression gate
 - [[Performance]] — Doom engine performance (historical)
 
 ## Battle Plans & Timeline

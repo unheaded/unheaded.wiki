@@ -28,6 +28,8 @@ networking.firewall = {
 };
 ```
 
+**Hosts today (2026-10-30): not default deny.** On west and east the input policy is ACCEPT in every layer. Finding `firewall-inbound-deny` (high, both hosts, `compliance/findings/register.yaml`) is open. The rulesets are `deploy/nftables/{west,east}.nft`, applied with `scripts/host/nft-apply-confirm.sh` (rollback armed first), attended only. Their forward-path gap (LXD containers reach east as west) is fixed before apply. Only the chaos-controller is guarded so far ([[Chaos Engineering|Chaos-Engineering]]). The read-only IOC sweep of Pi-hole, west and east found no indicators of compromise and recorded 12 exposure items: [ioc-sweep-2026-10-30](../docs/security/ioc-sweep-2026-10-30.md).
+
 ### Service Isolation
 
 One service, one account (2026-10-18): every service runs as its own system
@@ -37,8 +39,9 @@ hosts).
 
 - **systemd units** (`deploy/systemd`): accounts from `deploy/sysusers.d/unheaded.conf`,
   writable state only in the unit's own `StateDirectory`, `UMask=0077`, no
-  capabilities, `ProtectSystem=strict`, `ProtectProc=invisible`, `@system-service`
-  minus `@privileged @resources`. Details: [[Systemd Units|Systemd-Units]].
+  capabilities unless the unit names the ones it needs (trace-collector, nft,
+  baseline), `ProtectSystem=strict`, `@system-service` minus `@privileged
+  @resources`. Details: [[Systemd Units|Systemd-Units]].
 - **Containers** (`docker-compose.yml`): one numeric uid each from `pkg/uids`
   (Unheaded services 16720-16759, telemetry 16700-16719, infrastructure 16780-16799,
   postgres the image's 70), `read_only`, `cap_drop: ALL`, `no-new-privileges`.
@@ -46,8 +49,9 @@ hosts).
 - **Enforced**: `pkg/uids` tests hold compose, the Dockerfile and the k8s
   manifests to the registry; `scripts/check-compose-hardening.sh` and
   `scripts/check-systemd-units.sh` run in CI.
-- **Not yet** (FND-010): the baseline agent, the Doom units and the Well's
-  backup jobs still start as root; the undeployed alternate compose files
+- **Not yet** (FND-010): the Doom units and the Well's backup jobs still
+  start as root (the baseline agent runs as `unheaded-baseline` since
+  2026-10-22); the undeployed alternate compose files
   (FND-009) are baselined, shrink-only.
 
 ### Secrets Management
@@ -136,20 +140,11 @@ Evidence, not intent (ADR-097): common controls are mapped many-to-many onto eac
 | CIS Ubuntu 24.04 L1 Server | Probed per host (`cmd/unheaded-baseline`, audit-only) |
 | PCI-DSS, HIPAA, ITAR, GDPR | Not crosswalked |
 
-- **Findings register** (ADR-098): `compliance/findings/register.yaml` triages; evidence decides what is open. It runs in audit mode only.
-- **Remediation as code** (ADR-099): one fix model rendered as `remediate.sh`, `cmd/unheaded-remediate` (backup, undo, hash-chained journal) and Ansible. Profiles: `none` / `lab` / `cis-l1-server` / `all`.
+- **Findings register** (ADR-098): `compliance/findings/register.yaml` triages; evidence decides what is open. Every host runs `unheaded-baseline` in audit mode. Its enforcing code path (applies the fix that closes a deviation, only after a 7-day soak, behind a flapping breaker and a package `preinst` gate) waits on Stevie's flip: `docs/compliance/enforcing-soak.md`.
+- **Remediation as code** (ADR-099): one fix model (`compliance/remediation/fixes.yaml`, 16 fixes) applied by `cmd/unheaded-remediate` (check, plan, apply, undo, `-record-existing`; backups and a hash-chained journal) and rendered to Ansible (`deploy/ansible/compliance/`, syntax-checked in CI). `scripts/host/remediate.sh` was retired on parity 2026-10-27; its output for the first 13 fixes is the executor's test fixture. Profiles (`compliance/profiles/profiles.yaml`): `none` / `lab` / `lab-hardened` / `cis-l1-server` / `all`.
 - State lives in The Well (`unheaded_ops.compliance_*`, `unheaded_config.compliance_*`). The dashboard's compliance page (`:20000/compliance.html`) shows each framework against its full denominator.
 
 West and east are a dev/lab environment: lab-only gaps (for example, no disk encryption) are recorded and accepted, not remediated.
-
------------|--------|-------------|
-| SOC 2 Type II | Planned | Access controls, audit logging, encryption |
-| FedRAMP | Planned | FIPS 140-2 crypto, boundary protection |
-| NIST 800-53 | Planned | Continuous monitoring, incident response |
-| PCI-DSS | Planned | Network segmentation, key management |
-| HIPAA | Planned | PHI isolation, audit trails |
-| ITAR | Planned | Data residency, access controls |
-| GDPR | Planned | Data minimization, right to erasure |
 
 The NIST 800-207 Zero Trust Architecture principle provides a strong foundation: if the infrastructure cannot access user data, most data protection requirements are satisfied by architecture.
 
@@ -164,15 +159,21 @@ The NIST 800-207 Zero Trust Architecture principle provides a strong foundation:
 | Dependency baseline | No third-party package (go.sum, Cargo.lock, requirements, package.json) enters unrecorded (ADR-096) | `scripts/check-dependency-baseline.sh` |
 | Image tags | No new floating image tag; the existing ones may only shrink (ADR-102) | `scripts/check-image-tags.sh` |
 | Unit binaries / accounts | Every systemd unit runs a binary the repo builds, as its own sysusers account | `scripts/check-unit-binaries.sh`, `scripts/check-systemd-units.sh` |
-| gitleaks (pinned binary, sha256) + shrink-only baseline | Secrets in the tracked tree | `scripts/check-gitleaks.sh`, `scripts/check-secrets-baseline.sh` |
+| gitleaks (pinned binary, sha256) + shrink-only baseline | Secrets in the tracked tree; default rules plus `.gitleaks.toml` rule `unheaded-api-key` for leaked `uhk_` API keys (ADR-103 §5) | `scripts/check-gitleaks.sh`, `scripts/check-secrets-baseline.sh` |
 | ruff, shellcheck, clippy | Python, shell and Rust lint (gating) | CI |
 | oxlint (pinned binary, sha256) | JavaScript lint (gating); replaced eslint, the only npm use (ADR-006) | `scripts/check-js-lint.sh` |
-| release freshness | Pinned tools (oxlint, gitleaks, syft, grype, helm, kubeconform; all in `scripts/lib/tool-pins.sh`) fail once a newer release is 7 days old; each is sha256-checked on every use (`scripts/lib/fetch-tool.sh`) | `scripts/check-tool-freshness.sh` |
+| release freshness | Pinned tools (oxlint, gitleaks, syft, grype, cosign, helm, kubeconform; all in `scripts/lib/tool-pins.sh`) fail once a newer release is 7 days old; each is sha256-checked on every use (`scripts/lib/fetch-tool.sh`) | `scripts/check-tool-freshness.sh` |
 | Helm chart lockdown | Every rendered container: read-only root, no privilege escalation, drop ALL, not privileged; no host namespaces (default/dev/prod values) | `scripts/check-helm-security.sh` |
+| haproxy configs | Both haproxy configs pass `haproxy -c` under the compose-pinned image and the host binary, with a throwaway cert for the edge's TLS bind | `scripts/check-haproxy-cfg.sh` |
 | hadolint | Dockerfile lint: a Dockerfile it cannot parse fails; (rule, file) counts may only shrink | `scripts/check-hadolint.sh` |
 | bandit | Python security lint (reporting only) | CI |
 | syft | SBOM | CI |
 | Meta-gate | Plants a violation in every gate and requires it to fail | `scripts/check-gates-can-fail.sh` |
+| Signed releases | Every release file signed with keyless cosign (identity: `release.yml` at the tag), SBOM attested, GitHub build provenance; verify with the script ([[Releases]]) | `.github/workflows/release.yml`, `scripts/verify-release.sh`, CI `release-verify` |
+| OpenSSF Scorecard | Supply-chain posture score, published, uploaded as code scanning | `.github/workflows/scorecard.yml` |
+| CodeQL | Go, JavaScript and Python analysis on push/PR to develop, staging, main | `.github/workflows/codeql.yml` |
+| eBPF size pin | ADR-089 promotion gate: `monad-cpu-ebpf --features ascend-linux` keeps its pinned byte size (per toolchain); run on the build host | `scripts/check-ebpf-size-pin.sh`, `docs/policy/ebpf-size-pins.txt` |
+| Dependabot | Grouped weekly PRs for actions, base images and Go modules, each after a 7-day cooldown | `.github/dependabot.yml` |
 | Go fuzz targets | Every package with Fuzz functions, 10 s each, on every security run | `.github/workflows/security.yml` (lich-fuzz) |
 | LICH campaigns | Fuzz / red team (ADR-062); LICH-005 fuzzes `.bpf.o` through the real loader into `bpf(2)` | `tomb/lich/`, `crates/*/fuzz/` |
 | Fuzz targets | MBC interpreter fuzzing | `crates/monad-mbc/fuzz/` |
